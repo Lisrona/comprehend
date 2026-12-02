@@ -4,6 +4,11 @@
 
 Point comprehend at any repository and it writes a single page from which an engineer who has never seen the code can understand the whole system, and then find where to work. Every claim on that page is anchored to a real `file:line`, so the page can later tell you which of its claims have gone stale.
 
+<img width="1570" height="1072" alt="Screenshot 2026-12-02 at 16 26 17" src="https://github.com/user-attachments/assets/b37a62fe-e120-451f-ab7d-4dc574d26c1e" />
+
+
+
+
 ```
 any repository ──▶ /comprehend ──▶ one page, markdown   (canonical, diffable)
                                └──▶ one page, HTML      (self-contained, navigable, printable)
