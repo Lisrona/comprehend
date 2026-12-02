@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test (node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['18', '20', '22']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      # No install step, deliberately. The renderer has no dependencies, no
+      # lockfile and no build. If a step ever needs to appear here, that is the
+      # signal a dependency crept in.
+      - name: No dependency manifest
+        run: |
+          for f in package.json package-lock.json bun.lock yarn.lock pnpm-lock.yaml; do
+            if [ -e "$f" ]; then
+              echo "::error file=$f::$f exists; the renderer is meant to have no dependencies and no build step"
+              exit 1
+            fi
+          done
+
+      - name: Test suite
+        run: node renderer/test/run.mjs
+
+  docs:
+    name: docs render cleanly
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Render the documentation set
+        run: |
+          out=$(node renderer/comprehend-render.mjs docs --out "$RUNNER_TEMP/site" --title comprehend --lint-wrapping 2>&1)
+          echo "$out"
+          if echo "$out" | grep -qE 'hard-wrapped|image not found|COMPREHEND-MERMAID|anchor does not resolve'; then
+            echo "::error::the documentation set reported a content defect"
+            exit 1
+          fi
+      # The page this repository wrote about itself is held to its own standard:
+      # if a change moves a line the page points at, this fails until the page
+      # is brought back in step.
+      - name: The self-describing page has not drifted
+        run: node renderer/comprehend-verify.mjs docs/comprehension/anchors.json .
+      - name: Installer dry run
+        run: sh install.sh --check

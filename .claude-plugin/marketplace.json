@@ -1,0 +1,18 @@
+{
+  "name": "comprehend",
+  "owner": {
+    "name": "Lisro",
+    "url": "https://lisro.io"
+  },
+  "description": "comprehend: the one page that explains a repository",
+  "plugins": [
+    {
+      "name": "comprehend",
+      "source": "./",
+      "description": "Reads any repository and writes one page an engineer can understand the whole system from, with every claim anchored to file:line.",
+      "skills": [
+        "./skills/comprehend"
+      ]
+    }
+  ]
+}

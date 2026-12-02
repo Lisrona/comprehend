@@ -1,0 +1,9 @@
+.DS_Store
+
+# Vendored mermaid build: about 3 MB of third-party output, fetched on demand.
+# See renderer/vendor/README.md.
+renderer/vendor/mermaid.min.js
+
+# Rendered pages are build products: regenerate, do not commit.
+docs/**/html/
+site/

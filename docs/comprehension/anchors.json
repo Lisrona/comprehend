@@ -1,0 +1,286 @@
+{
+  "version": 1,
+  "repoRoot": "../..",
+  "anchors": [
+    {
+      "document": "index.md",
+      "path": "skills/comprehend/SKILL.md",
+      "line": 8,
+      "context": "comprehend is a **Claude Code plugin with one command** that reads any repository and writes a single page a newcomer ca",
+      "documentLine": 13,
+      "fingerprint": "f580ccbca3dc"
+    },
+    {
+      "document": "index.md",
+      "path": "renderer/test/run.mjs",
+      "line": 876,
+      "context": "> **No dependencies.** The renderer imports only Node built-ins and its own files. The test suite reads every source fil",
+      "documentLine": 46,
+      "fingerprint": "897e58add580"
+    },
+    {
+      "document": "index.md",
+      "path": ".github/workflows/ci.yml",
+      "line": 32,
+      "context": "> **No dependencies.** The renderer imports only Node built-ins and its own files. The test suite reads every source fil",
+      "documentLine": 46,
+      "fingerprint": "9393748dbadd"
+    },
+    {
+      "document": "index.md",
+      "path": "renderer/comprehend-render.mjs",
+      "line": 398,
+      "context": "> **Every claim is checkable.** The renderer extracts each `file:line` reference into a manifest as it renders ([`render",
+      "documentLine": 50,
+      "fingerprint": "11738ab757e2"
+    },
+    {
+      "document": "index.md",
+      "path": "renderer/lib/anchors.mjs",
+      "line": 41,
+      "context": "> **Every claim is checkable.** The renderer extracts each `file:line` reference into a manifest as it renders ([`render",
+      "documentLine": 50,
+      "fingerprint": "01cdcf553963"
+    },
+    {
+      "document": "index.md",
+      "path": "renderer/lib/theme.mjs",
+      "line": 1050,
+      "context": "> **The page works with everything switched off.** Styles and behaviour are inlined into each file, and the behaviour is",
+      "documentLine": 52,
+      "fingerprint": "77314f3ae22f"
+    },
+    {
+      "document": "index.md",
+      "path": "skills/comprehend/SKILL.md",
+      "line": 53,
+      "context": "The skill first **sizes the research** and gathers from every source that exists, naming the ones that are absent ([`ski",
+      "documentLine": 58,
+      "fingerprint": "4d8e970478da"
+    },
+    {
+      "document": "index.md",
+      "path": "skills/comprehend/SKILL.md",
+      "line": 84,
+      "context": "The skill first **sizes the research** and gathers from every source that exists, naming the ones that are absent ([`ski",
+      "documentLine": 58,
+      "fingerprint": "1cee4ed0469e"
+    },
+    {
+      "document": "index.md",
+      "path": "skills/comprehend/SKILL.md",
+      "line": 92,
+      "context": "The skill first **sizes the research** and gathers from every source that exists, naming the ones that are absent ([`ski",
+      "documentLine": 58,
+      "fingerprint": "44bca7425280"
+    },
+    {
+      "document": "index.md",
+      "path": "skills/comprehend/SKILL.md",
+      "line": 124,
+      "context": "Then the skill calls the renderer ([`skills/comprehend/SKILL.md:124`](../../skills/comprehend/SKILL.md)), and from here ",
+      "documentLine": 60,
+      "fingerprint": "dab03fa0d1d3"
+    },
+    {
+      "document": "index.md",
+      "path": "renderer/comprehend-render.mjs",
+      "line": 133,
+      "context": "Then the skill calls the renderer ([`skills/comprehend/SKILL.md:124`](../../skills/comprehend/SKILL.md)), and from here ",
+      "documentLine": 60,
+      "fingerprint": "ab0f9e34d68b"
+    },
+    {
+      "document": "index.md",
+      "path": "renderer/lib/markdown.mjs",
+      "line": 820,
+      "context": "Then the skill calls the renderer ([`skills/comprehend/SKILL.md:124`](../../skills/comprehend/SKILL.md)), and from here ",
+      "documentLine": 60,
+      "fingerprint": "3cffca75272d"
+    },
+    {
+      "document": "index.md",
+      "path": "renderer/lib/sanitize.mjs",
+      "line": 97,
+      "context": "Then the skill calls the renderer ([`skills/comprehend/SKILL.md:124`](../../skills/comprehend/SKILL.md)), and from here ",
+      "documentLine": 60,
+      "fingerprint": "0fcf91a32b0e"
+    },
+    {
+      "document": "index.md",
+      "path": "renderer/lib/mermaid.mjs",
+      "line": 144,
+      "context": "Then the skill calls the renderer ([`skills/comprehend/SKILL.md:124`](../../skills/comprehend/SKILL.md)), and from here ",
+      "documentLine": 60,
+      "fingerprint": "35b65d2d5506"
+    },
+    {
+      "document": "index.md",
+      "path": "renderer/lib/page.mjs",
+      "line": 121,
+      "context": "Then the skill calls the renderer ([`skills/comprehend/SKILL.md:124`](../../skills/comprehend/SKILL.md)), and from here ",
+      "documentLine": 60,
+      "fingerprint": "2daf4037849c"
+    },
+    {
+      "document": "index.md",
+      "path": "skills/comprehend/SKILL.md",
+      "line": 136,
+      "context": "Now put a different unit of work on the same machinery: a month later, someone asks whether the page is still true. This",
+      "documentLine": 64,
+      "fingerprint": "653e43e41b04"
+    },
+    {
+      "document": "index.md",
+      "path": "renderer/comprehend-verify.mjs",
+      "line": 28,
+      "context": "Now put a different unit of work on the same machinery: a month later, someone asks whether the page is still true. This",
+      "documentLine": 64,
+      "fingerprint": "7d5d3f63a3bd"
+    },
+    {
+      "document": "index.md",
+      "path": "renderer/lib/anchors.mjs",
+      "line": 123,
+      "context": "Now put a different unit of work on the same machinery: a month later, someone asks whether the page is still true. This",
+      "documentLine": 64,
+      "fingerprint": "f3c5363efb12"
+    },
+    {
+      "document": "index.md",
+      "path": "renderer/lib/anchors.mjs",
+      "line": 81,
+      "context": "7. **anchor module**: Extracts every `file:line` reference and fingerprints the line it points at ([`renderer/lib/anchor",
+      "documentLine": 77,
+      "fingerprint": "28358b05d116"
+    },
+    {
+      "document": "index.md",
+      "path": "renderer/comprehend-render.mjs",
+      "line": 173,
+      "context": "| Render command | Arguments, file discovery, ordering, link rewriting, site assembly | [`renderer/comprehend-render.mjs",
+      "documentLine": 92,
+      "fingerprint": "7d5d3f63a3bd"
+    },
+    {
+      "document": "index.md",
+      "path": "renderer/lib/markdown.mjs",
+      "line": 895,
+      "context": "| Flow figures | The `::: flow` block: use cases as lanes of steps | [`renderer/lib/markdown.mjs:895`](../../renderer/li",
+      "documentLine": 94,
+      "fingerprint": "897beff8be30"
+    },
+    {
+      "document": "index.md",
+      "path": "renderer/lib/mermaid.mjs",
+      "line": 243,
+      "context": "| Diagram pipeline | Mode selection, theming, static SVG, minimum label size | [`renderer/lib/mermaid.mjs:243`](../../re",
+      "documentLine": 95,
+      "fingerprint": "3d4cc1a8884d"
+    },
+    {
+      "document": "index.md",
+      "path": "renderer/lib/theme.mjs",
+      "line": 120,
+      "context": "| Styles | Colour tokens, type scale, measure, the book layout | [`renderer/lib/theme.mjs:120`](../../renderer/lib/theme",
+      "documentLine": 98,
+      "fingerprint": "1190b2e2bf4f"
+    },
+    {
+      "document": "index.md",
+      "path": "renderer/lib/theme.mjs",
+      "line": 1053,
+      "context": "| Behaviour | Theme, page turning, flows, the diagram blow-up | [`renderer/lib/theme.mjs:1053`](../../renderer/lib/theme",
+      "documentLine": 99,
+      "fingerprint": "23780b6ff95a"
+    },
+    {
+      "document": "index.md",
+      "path": "renderer/lib/anchors.mjs",
+      "line": 51,
+      "context": "| Anchors | Extracting, fingerprinting and resolving `file:line` claims | [`renderer/lib/anchors.mjs:51`](../../renderer",
+      "documentLine": 100,
+      "fingerprint": "2b6b41293c86"
+    },
+    {
+      "document": "index.md",
+      "path": "renderer/test/run.mjs",
+      "line": 848,
+      "context": "| Tests | Parsing, sanitising, contrast, assembly, self-containment | [`renderer/test/run.mjs:848`](../../renderer/test/",
+      "documentLine": 102,
+      "fingerprint": "bf2d3fb4d857"
+    },
+    {
+      "document": "index.md",
+      "path": "renderer/test/run.mjs",
+      "line": 534,
+      "context": "- **Change how something looks.** Edit the stylesheet in [`renderer/lib/theme.mjs:120`](../../renderer/lib/theme.mjs). C",
+      "documentLine": 106,
+      "fingerprint": "8e13846e1ed4"
+    },
+    {
+      "document": "index.md",
+      "path": "renderer/lib/markdown.mjs",
+      "line": 21,
+      "context": "- **Add a markdown construct.** Add a block to the engine and decide first whether its content is protected or escapable",
+      "documentLine": 107,
+      "fingerprint": "3a924fb1e5c7"
+    },
+    {
+      "document": "index.md",
+      "path": "renderer/test/run.mjs",
+      "line": 257,
+      "context": "- **Add a markdown construct.** Add a block to the engine and decide first whether its content is protected or escapable",
+      "documentLine": 107,
+      "fingerprint": "1a04afc744bf"
+    },
+    {
+      "document": "index.md",
+      "path": "renderer/lib/theme.mjs",
+      "line": 958,
+      "context": "- **Change the book layout.** The layout is CSS ([`renderer/lib/theme.mjs:958`](../../renderer/lib/theme.mjs)) and the p",
+      "documentLine": 109,
+      "fingerprint": "ff8fb9c6861b"
+    },
+    {
+      "document": "index.md",
+      "path": "renderer/lib/theme.mjs",
+      "line": 1241,
+      "context": "- **Change the book layout.** The layout is CSS ([`renderer/lib/theme.mjs:958`](../../renderer/lib/theme.mjs)) and the p",
+      "documentLine": 109,
+      "fingerprint": "9400662c239a"
+    },
+    {
+      "document": "index.md",
+      "path": "skills/comprehend/SKILL.md",
+      "line": 12,
+      "context": "- **Not a documentation generator in the usual sense.** It does not walk symbols or emit a reference. The skill's own te",
+      "documentLine": 113,
+      "fingerprint": "1c397d1cd1c0"
+    },
+    {
+      "document": "index.md",
+      "path": "renderer/comprehend-verify.mjs",
+      "line": 9,
+      "context": "- **Not self-rewriting.** Verification reports and stops. The verify tool's header says deciding what a stale claim shou",
+      "documentLine": 115,
+      "fingerprint": "b2a7a729eb65"
+    },
+    {
+      "document": "index.md",
+      "path": "renderer/lib/mermaid.mjs",
+      "line": 196,
+      "context": "- **Diagrams are small in the book layout.** Each is one column wide. A minimum label size applies in the scrolling layo",
+      "documentLine": 120,
+      "fingerprint": "ab21459f7d3f"
+    },
+    {
+      "document": "index.md",
+      "path": "renderer/lib/mermaid.mjs",
+      "line": 65,
+      "context": "- **Static diagrams depend on the machine that rendered them.** They are drawn with that machine's fonts. A page rendere",
+      "documentLine": 121,
+      "fingerprint": "2c7fdf96605a"
+    }
+  ]
+}

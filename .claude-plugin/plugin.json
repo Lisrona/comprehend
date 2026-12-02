@@ -1,0 +1,25 @@
+{
+  "name": "comprehend",
+  "version": "1.2.0",
+  "displayName": "comprehend",
+  "description": "Reads any repository and writes one page an engineer who has never seen it can understand the whole system from: what it is, its shape, one flow end to end, the map to real entry points, and where to make a first change. Canonical markdown plus a self-contained HTML page, with every claim anchored to file:line.",
+  "author": {
+    "name": "Lisro",
+    "url": "https://lisro.io"
+  },
+  "homepage": "https://lisronagh.github.io/comprehend/",
+  "repository": "https://github.com/Lisronagh/comprehend",
+  "license": "MIT",
+  "keywords": [
+    "documentation",
+    "architecture",
+    "onboarding",
+    "comprehension",
+    "mermaid",
+    "html",
+    "static-site",
+    "renderer",
+    "output-style"
+  ],
+  "skills": "./skills/"
+}
