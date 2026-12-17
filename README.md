@@ -14,7 +14,7 @@ any repository ──▶ /comprehend ──▶ one page, markdown   (canonical, 
                                └──▶ one page, HTML      (self-contained, navigable, printable)
 ```
 
-**[Read the documentation](https://lisronagh.github.io/comprehend/)** · **[See a page it wrote about itself](https://lisronagh.github.io/comprehend/comprehension/)**
+**[Read the documentation](https://lisrona.github.io/comprehend/)** · **[See a page it wrote about itself](https://lisrona.github.io/comprehend/comprehension/)**
 
 ## What you get
 
@@ -44,14 +44,14 @@ The HTML rendering is one self-contained file. On a wide screen it reads like an
 comprehend is a [Claude Code](https://claude.com/claude-code) plugin.
 
 ```
-/plugin marketplace add Lisronagh/comprehend
+/plugin marketplace add Lisrona/comprehend
 /plugin install comprehend@comprehend
 ```
 
 Or, without the plugin system:
 
 ```sh
-git clone https://github.com/Lisronagh/comprehend.git
+git clone https://github.com/Lisrona/comprehend.git
 cd comprehend && ./install.sh
 ```
 

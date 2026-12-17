@@ -10,13 +10,13 @@ set -eu
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
-REPO_URL="https://github.com/Lisronagh/comprehend"
+REPO_URL="https://github.com/Lisrona/comprehend"
 
 rm -rf site
 node renderer/comprehend-render.mjs docs --out site --title comprehend \
   --subtitle "The one page that explains a repository" \
   --order index.md,getting-started.md,reading-a-page.md,authoring-contract.md,renderer-showcase.md,comprehension/index.md \
-  --footer "comprehend is open source under the MIT licence. Source: github.com/Lisronagh/comprehend" \
+  --footer "comprehend is open source under the MIT licence. Source: github.com/Lisrona/comprehend" \
   --lint-wrapping
 
 # A page inside a repository links its anchors to files beside it. On the

@@ -13,14 +13,14 @@ comprehend is a [Claude Code](https://claude.com/claude-code) plugin with one co
 In a Claude Code session:
 
 ```
-/plugin marketplace add Lisronagh/comprehend
+/plugin marketplace add Lisrona/comprehend
 /plugin install comprehend@comprehend
 ```
 
 If you would rather not use the plugin system, clone the repository and run the installer. It copies the skill and its support files into your Claude Code configuration folder and smoke-tests the renderer.
 
 ```sh
-git clone https://github.com/Lisronagh/comprehend.git
+git clone https://github.com/Lisrona/comprehend.git
 cd comprehend && ./install.sh
 ```
 
