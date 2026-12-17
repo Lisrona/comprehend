@@ -1,0 +1,1542 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Renderer showcase · comprehend</title>
+<meta name="description" content="Every construct the renderer supports, on one page, for visual checking." />
+<meta name="generator" content="comprehend renderer" />
+<meta name="color-scheme" content="light dark" />
+<style>
+:root {
+  color-scheme: light;
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: Charter, "Iowan Old Style", "Source Serif 4", Georgia, Cambria, "Times New Roman", serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  --font-body: var(--font-sans);
+
+  /* A restrained scale, roughly 1.15 per step. Headings in a reference page
+     are signposts, not display type: the largest is twice the body, and the
+     section heading is close enough to the text it introduces to read as part
+     of it. The earlier scale topped out near three times the body, which made
+     every section heading wrap and shout. */
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.1875rem;
+  --text-2xl: 1.4375rem;
+  --text-3xl: clamp(1.75rem, 1.6rem + 0.6vw, 2rem);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+
+  /* Prose runs to roughly ninety-five characters: wide enough that a page of
+     dense technical text does not feel like a newspaper column, short enough
+     that the eye still finds the next line. Diagrams and tables are not prose
+     and take the wider measure. Both start at the same left edge, beside the
+     outline, so the page has one strong vertical line and no empty band
+     between the navigation and the text. */
+  --measure: 52rem;
+  --measure-wide: 72rem;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --rule: 1px;
+
+  --sidebar-w: 17rem;
+  --toc-w: 15rem;
+
+  /* Light theme — the default. White page, one green ramp, ink near black. */
+  --bg: #ffffff;
+  --bg-raised: #ffffff;
+  --bg-sunken: #f7f8f7;
+  --bg-code: #f4f6f4;
+  --ink: #171717;
+  --ink-muted: #52564f;
+  --ink-faint: #767a72;
+  --line: #e8e9e6;
+  --line-strong: #d3d6d0;
+
+  /* The ramp: mid for edges and markers, green for text and rules, deep for
+     emphasis. Kept in step with PALETTE above. */
+  --green-mid: #1f7a4d;
+  --green: #15603a;
+  --green-deep: #0d4227;
+  --accent: #15603a;
+  --accent-soft: #eef6f1;
+  --accent-ink: #0d4227;
+  --shadow: 0 1px 2px rgb(23 23 23 / 0.04), 0 12px 28px -20px rgb(23 23 23 / 0.14);
+
+  --note: #15603a;      --note-bg: #eef6f1;
+  --tip: #1f7a4d;       --tip-bg: #f0f7f3;
+  --important: #15603a; --important-bg: #eef6f1;
+  --warning: #8a4300;   --warning-bg: #fbf4e8;
+  --caution: #9b2c2c;   --caution-bg: #fbeceb;
+  --term: #0d4227;      --term-bg: #f7faf8;
+
+  /* Code tokens are separated by value as well as hue: the previous set was
+     legible but uniformly mid-toned, which read as flat. Comments stay quieter
+     on purpose — they should recede. */
+  --syn-comment: #5d615c;
+  --syn-string: #04603a;
+  --syn-keyword: #a10a5c;
+  --syn-number: #8a4300;
+  --syn-function: #07508f;
+  --syn-type: #5a25a8;
+  --syn-attr: #07508f;
+  --syn-tag: #a10a5c;
+  --syn-meta: #3f433e;
+  --syn-punct: #6b6f68;
+  --syn-ins: #04603a;
+  --syn-del: #9b2c2c;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #14140f;
+  --bg-raised: #1c1c17;
+  --bg-sunken: #101009;
+  --bg-code: #1a1a15;
+  --ink: #ecece4;
+  --ink-muted: #b0b0a4;
+  --ink-faint: #85857a;
+  --line: #2e2e26;
+  --line-strong: #45453a;
+  --accent: #79b8dd;
+  --accent-soft: #17242c;
+  --accent-ink: #a9d3ec;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 30px -14px rgb(0 0 0 / 0.7);
+
+  --note: #79b8dd;      --note-bg: #16232b;
+  --tip: #6fc79b;       --tip-bg: #14251d;
+  --important: #b39ce6; --important-bg: #1f1b2b;
+  --warning: #dfae62;   --warning-bg: #251d10;
+  --caution: #e88b86;   --caution-bg: #2a1614;
+  --term: #c9c9bd;      --term-bg: #1e1e18;
+
+  /*
+   * The ramp inverted for dark. It has to be defined here, not inherited: the
+   * layout rules that paint it — table headers, code in cells, callout labels,
+   * nav — apply in both themes, so without these the light dark-green landed on
+   * near-black at 1.49:1 and table headers became unreadable.
+   *
+   * On a dark surface the emphasis order flips: "deep" is the *lightest* step,
+   * because that is what reads as emphatic against black.
+   */
+  --green-mid: #6fc79b;
+  --green: #8fd0aa;
+  --green-deep: #a3dcb9;
+
+  --syn-comment: #8d8d80;
+  --syn-string: #8fd0aa;
+  --syn-keyword: #e79ac8;
+  --syn-number: #e0b276;
+  --syn-function: #85c4e8;
+  --syn-type: #bfa6ee;
+  --syn-attr: #85c4e8;
+  --syn-tag: #e79ac8;
+  --syn-meta: #b0b0a4;
+  --syn-punct: #7e7e72;
+  --syn-ins: #8fd0aa;
+  --syn-del: #e88b86;
+}
+
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: 1.7;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+body[data-font="serif"] { --font-body: var(--font-serif); }
+
+::selection { background: var(--accent-soft); color: var(--accent-ink); }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: var(--space-2);
+  z-index: 100;
+  padding: var(--space-2) var(--space-4);
+  background: var(--bg-raised);
+  border: var(--rule) solid var(--line-strong);
+  border-radius: var(--radius-sm);
+}
+.skip-link:focus { left: var(--space-4); }
+
+/* ---------------------------------------------------------------- layout */
+
+.doc-shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  align-items: start;
+  max-width: 100rem;
+  margin: 0 auto;
+}
+
+.doc-shell[data-nav="off"] { grid-template-columns: minmax(0, 1fr); }
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  padding: var(--space-6) var(--space-4) var(--space-6) var(--space-5);
+  border-right: var(--rule) solid var(--line);
+  background: var(--bg-sunken);
+  font-size: var(--text-sm);
+}
+
+.brand {
+  display: block;
+  font-weight: 650;
+  font-size: var(--text-base);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-decoration: none;
+  margin-bottom: var(--space-1);
+}
+.brand-sub { color: var(--ink-faint); font-size: var(--text-xs); margin: 0 0 var(--space-5); }
+
+.nav-filter {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-4);
+  font: inherit;
+  font-size: var(--text-sm);
+  color: var(--ink);
+  background: var(--bg-raised);
+  border: var(--rule) solid var(--line-strong);
+  border-radius: var(--radius-sm);
+}
+.nav-filter::placeholder { color: var(--ink-faint); }
+
+.nav-list, .nav-sublist { list-style: none; margin: 0; padding: 0; }
+.nav-list > li { margin-bottom: var(--space-1); }
+.nav-list a {
+  display: block;
+  padding: var(--space-1) var(--space-2);
+  margin-left: calc(-1 * var(--space-2));
+  color: var(--ink-muted);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  border-left: 2px solid transparent;
+}
+.nav-list a:hover { background: var(--bg-raised); color: var(--ink); }
+.nav-list a[aria-current="page"] {
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+.nav-sublist { margin: var(--space-1) 0 var(--space-2) var(--space-3); }
+.nav-sublist a { font-size: var(--text-xs); color: var(--ink-faint); padding: 2px var(--space-2); }
+.nav-group-label {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: var(--text-xs);
+  color: var(--ink-faint);
+  margin: var(--space-5) 0 var(--space-2);
+}
+
+.main-column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--toc-w);
+  gap: var(--space-6);
+  padding: var(--space-6) var(--space-6) var(--space-8);
+}
+.main-column[data-toc="off"] { grid-template-columns: minmax(0, 1fr); }
+
+.doc-content { min-width: 0; }
+.doc-content.wide { --measure: 100%; --measure-wide: 100%; }
+
+.toc {
+  position: sticky;
+  top: var(--space-6);
+  max-height: calc(100vh - var(--space-8));
+  overflow-y: auto;
+  font-size: var(--text-xs);
+  border-left: var(--rule) solid var(--line);
+  padding-left: var(--space-4);
+}
+.toc-title {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: 650;
+}
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc li { margin: 0; }
+.toc a {
+  display: block;
+  padding: 3px 0;
+  color: var(--ink-faint);
+  text-decoration: none;
+  line-height: 1.4;
+}
+.toc a:hover { color: var(--ink); }
+.toc a.active { color: var(--accent-ink); font-weight: 600; }
+.toc [data-depth="3"] { padding-left: var(--space-3); }
+.toc [data-depth="4"] { padding-left: var(--space-5); }
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  justify-content: flex-end;
+  margin-bottom: var(--space-5);
+}
+.topbar .crumbs { margin-right: auto; font-size: var(--text-xs); color: var(--ink-faint); }
+.topbar .crumbs a { color: var(--ink-faint); }
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  font: inherit;
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  background: var(--bg-raised);
+  border: var(--rule) solid var(--line-strong);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.icon-btn:hover { color: var(--ink); border-color: var(--ink-faint); }
+.nav-toggle { display: none; }
+
+/* ---------------------------------------------------------------- prose */
+
+.doc-content > :first-child { margin-top: 0; }
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-sans);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  font-weight: 650;
+  scroll-margin-top: var(--space-5);
+  position: relative;
+}
+
+h1, h2, h3, h4 { text-wrap: balance; }
+h1 { font-size: var(--text-3xl); line-height: 1.15; margin: 0 0 var(--space-5); letter-spacing: -0.022em; }
+h2 { font-size: var(--text-2xl); line-height: 1.25; margin: var(--space-7) 0 var(--space-3); }
+h3 { font-size: var(--text-xl); line-height: 1.3; margin: var(--space-6) 0 var(--space-2); letter-spacing: -0.01em; }
+h4 { font-size: var(--text-lg); line-height: 1.35; margin: var(--space-5) 0 var(--space-2); letter-spacing: -0.005em; }
+h5, h6 {
+  font-size: var(--text-sm);
+  margin: var(--space-5) 0 var(--space-2);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.heading-anchor {
+  position: absolute;
+  left: -1.1em;
+  width: 1.1em;
+  color: var(--ink-faint);
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity 120ms ease-in;
+  font-weight: 400;
+}
+h1:hover .heading-anchor, h2:hover .heading-anchor, h3:hover .heading-anchor,
+h4:hover .heading-anchor, .heading-anchor:focus-visible { opacity: 1; }
+@media (max-width: 60rem) { .heading-anchor { display: none; } }
+
+p { margin: 0 0 var(--space-4); text-wrap: pretty; }
+
+a { color: var(--accent-ink); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:hover { text-decoration-thickness: 2px; }
+
+strong { font-weight: 650; color: var(--ink); }
+em { font-style: italic; }
+mark { background: var(--accent-soft); color: var(--accent-ink); padding: 0 0.15em; border-radius: 3px; }
+del { color: var(--ink-faint); }
+abbr[title] { text-decoration: underline dotted; cursor: help; }
+
+hr {
+  height: 0;
+  margin: var(--space-6) 0;
+  border: 0;
+  border-top: var(--rule) solid var(--line);
+}
+
+ul, ol { margin: 0 0 var(--space-4); padding-left: var(--space-5); }
+li { margin-bottom: var(--space-1); }
+li > ul, li > ol { margin-top: var(--space-1); margin-bottom: var(--space-2); }
+li::marker { color: var(--ink-faint); }
+
+.task-list { list-style: none; padding-left: var(--space-1); }
+.task-item { display: flex; gap: var(--space-2); align-items: baseline; }
+.task-item input { margin-top: 0.35em; accent-color: var(--accent); }
+
+/* Roman, not italic: a quoted passage here is often several sentences with
+   code in it, and a paragraph of slanted text with upright code is hard going. */
+blockquote {
+  margin: var(--space-5) 0;
+  padding: var(--space-1) 0 var(--space-1) var(--space-4);
+  border-left: 2px solid var(--line-strong);
+  color: var(--ink);
+}
+blockquote p:last-child { margin-bottom: 0; }
+
+/* --------------------------------------------------------------- callouts */
+
+.callout {
+  margin: var(--space-5) 0;
+  padding: var(--space-4) var(--space-4) var(--space-2);
+  border: var(--rule) solid var(--line);
+  border-left: 3px solid var(--callout-accent, var(--line-strong));
+  border-radius: var(--radius-sm);
+  background: var(--callout-bg, var(--bg-sunken));
+}
+.callout-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  color: var(--callout-accent, var(--ink));
+}
+.callout-label svg { width: 1em; height: 1em; flex: none; fill: currentColor; }
+.callout-body > :last-child { margin-bottom: var(--space-2); }
+.callout-body { color: var(--ink); }
+.callout-note      { --callout-accent: var(--note);      --callout-bg: var(--note-bg); }
+.callout-tip       { --callout-accent: var(--tip);        --callout-bg: var(--tip-bg); }
+.callout-important { --callout-accent: var(--important);  --callout-bg: var(--important-bg); }
+.callout-warning   { --callout-accent: var(--warning);    --callout-bg: var(--warning-bg); }
+.callout-caution   { --callout-accent: var(--caution);    --callout-bg: var(--caution-bg); }
+.callout-term      { --callout-accent: var(--term);       --callout-bg: var(--term-bg); }
+.callout-term .callout-label { font-variant-caps: all-small-caps; letter-spacing: 0.06em; font-size: var(--text-base); }
+
+/* ----------------------------------------------------------------- tables */
+
+.table-wrap {
+  margin: var(--space-5) 0;
+  overflow-x: auto;
+  border: var(--rule) solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+}
+table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+thead th {
+  position: sticky;
+  top: 0;
+  text-align: left;
+  font-family: var(--font-sans);
+  font-weight: 650;
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  background: var(--bg-sunken);
+  border-bottom: var(--rule) solid var(--line-strong);
+  padding: var(--space-2) var(--space-3);
+  white-space: nowrap;
+}
+td { padding: var(--space-2) var(--space-3); border-bottom: var(--rule) solid var(--line); vertical-align: top; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover { background: var(--bg-sunken); }
+td code { white-space: nowrap; }
+
+/* ------------------------------------------------------------------- code */
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  font-variant-ligatures: none;
+  font-variant-numeric: tabular-nums;
+}
+:not(pre) > code {
+  padding: 0.1em 0.32em;
+  background: var(--bg-code);
+  border-radius: 4px;
+  overflow-wrap: break-word;
+}
+/* A file:line anchor is the most frequent mark on a comprehension page, often
+   several to a paragraph. As a bordered, tinted, underlined chip each one
+   stopped the eye; as plain green monospace it reads as a reference and stays
+   out of the sentence's way. The underline returns on hover and on focus. */
+a > code:only-child { padding: 0; background: none; color: var(--green); }
+a:has(> code:only-child) { text-decoration: none; }
+a:has(> code:only-child):hover, a:has(> code:only-child):focus-visible { text-decoration: underline; }
+
+.code-block {
+  position: relative;
+  margin: var(--space-5) 0;
+  background: var(--bg-code);
+  border: var(--rule) solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.code-block figcaption {
+  padding: var(--space-2) var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--ink-faint);
+  background: var(--bg-sunken);
+  border-bottom: var(--rule) solid var(--line);
+}
+.code-block pre {
+  margin: 0;
+  padding: var(--space-4);
+  overflow-x: auto;
+  line-height: 1.55;
+  font-size: var(--text-sm);
+  tab-size: 2;
+}
+.code-block pre code { background: none; border: 0; padding: 0; font-size: inherit; }
+
+.copy-btn {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  padding: 2px var(--space-2);
+  font: inherit;
+  font-size: var(--text-xs);
+  color: var(--ink-faint);
+  background: var(--bg-raised);
+  border: var(--rule) solid var(--line-strong);
+  border-radius: 4px;
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 120ms ease-in;
+}
+.code-block:hover .copy-btn, .copy-btn:focus-visible { opacity: 1; }
+.code-block figcaption ~ .copy-btn { top: calc(var(--space-2) + 1.9rem); }
+
+.tok-comment { color: var(--syn-comment); font-style: italic; }
+.tok-string { color: var(--syn-string); }
+.tok-keyword { color: var(--syn-keyword); }
+.tok-number { color: var(--syn-number); }
+.tok-function { color: var(--syn-function); }
+.tok-type { color: var(--syn-type); }
+.tok-attr { color: var(--syn-attr); }
+.tok-tag { color: var(--syn-tag); }
+.tok-meta { color: var(--syn-meta); }
+.tok-punct { color: var(--syn-punct); }
+.tok-ins { color: var(--syn-ins); }
+.tok-del { color: var(--syn-del); }
+
+/* --------------------------------------------------------------- diagrams */
+
+.diagram {
+  margin: var(--space-6) 0;
+  padding: var(--space-5) var(--space-5) var(--space-4);
+  background: var(--bg-raised);
+  border: var(--rule) solid var(--line);
+  border-radius: var(--radius);
+  text-align: center;
+  position: relative;
+}
+.diagram svg { height: auto; }
+.diagram .mermaid svg { max-width: 100%; }
+.diagram figcaption {
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  text-align: center;
+}
+/* A diagram held at its minimum scale may be wider than its figure. The edge
+   it runs off gets a soft shadow, which is the only sign there is more to see;
+   the cover gradients travel with the content and hide the shadow at each end. */
+.diagram .diagram-scroll {
+  overflow-x: auto;
+  background:
+    linear-gradient(to right, var(--bg-raised) 40%, transparent) left / 2.5rem 100% no-repeat local,
+    linear-gradient(to left, var(--bg-raised) 40%, transparent) right / 2.5rem 100% no-repeat local,
+    linear-gradient(to right, var(--line-strong), transparent) left / 0.9rem 100% no-repeat scroll,
+    linear-gradient(to left, var(--line-strong), transparent) right / 0.9rem 100% no-repeat scroll;
+}
+.diagram-expand {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  padding: 2px var(--space-2);
+  font: inherit;
+  font-size: var(--text-xs);
+  color: var(--ink-faint);
+  background: var(--bg-sunken);
+  border: var(--rule) solid var(--line-strong);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.diagram-expand:hover { color: var(--ink); border-color: var(--ink-faint); }
+.diagram[data-variant] .diagram-scroll { cursor: zoom-in; }
+
+/* Static (pre-rendered) diagrams ship one SVG per theme. */
+.diagram[data-variant] .svg-dark { display: none; }
+:root[data-theme="dark"] .diagram[data-variant] .svg-light { display: none; }
+:root[data-theme="dark"] .diagram[data-variant] .svg-dark { display: block; }
+
+.diagram-source { margin-top: var(--space-3); text-align: left; }
+.diagram-source summary { font-size: var(--text-xs); color: var(--ink-faint); cursor: pointer; }
+.diagram-source pre {
+  margin: var(--space-2) 0 0;
+  padding: var(--space-3);
+  overflow-x: auto;
+  font-size: var(--text-xs);
+  background: var(--bg-code);
+  border-radius: var(--radius-sm);
+}
+
+dialog.lightbox {
+  width: min(96vw, 90rem);
+  max-width: none;
+  max-height: 92vh;
+  padding: var(--space-5);
+  background: var(--bg-raised);
+  color: var(--ink);
+  border: var(--rule) solid var(--line-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+dialog.lightbox::backdrop { background: rgb(0 0 0 / 0.55); backdrop-filter: blur(2px); }
+dialog.lightbox svg { width: 100%; height: auto; max-height: 80vh; }
+dialog.lightbox .lightbox-close { position: absolute; top: var(--space-3); right: var(--space-3); }
+
+/* Inline SVG authored directly in the document. */
+.doc-content > svg, .doc-figure > svg { display: block; max-width: 100%; height: auto; margin: var(--space-5) auto; }
+
+.doc-figure { margin: var(--space-6) 0; }
+.doc-figure figcaption { margin-top: var(--space-2); font-size: var(--text-xs); color: var(--ink-faint); text-align: center; }
+.doc-columns, .doc-grid {
+  display: grid;
+  gap: var(--space-5);
+  margin: var(--space-5) 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+}
+.doc-columns > *, .doc-grid > * { min-width: 0; }
+
+img { max-width: 100%; height: auto; border-radius: var(--radius-sm); }
+
+/* -------------------------------------------------------------- footnotes */
+
+.footnotes {
+  margin-top: var(--space-7);
+  padding-top: var(--space-4);
+  border-top: var(--rule) solid var(--line);
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+.footnotes h2 { font-size: var(--text-sm); text-transform: uppercase; letter-spacing: 0.08em; border: 0; margin: 0 0 var(--space-3); }
+.footnote-ref a { text-decoration: none; padding: 0 0.15em; }
+.footnote-back { text-decoration: none; }
+:target { background: var(--accent-soft); border-radius: 3px; }
+
+/* ----------------------------------------------------------------- footer */
+
+.page-nav {
+  display: flex;
+  gap: var(--space-4);
+  justify-content: space-between;
+  margin-top: var(--space-7);
+  padding-top: var(--space-4);
+  border-top: var(--rule) solid var(--line);
+  font-size: var(--text-sm);
+}
+.page-nav a { display: block; color: var(--ink-muted); text-decoration: none; }
+.page-nav a:hover { color: var(--accent-ink); }
+.page-nav .label { display: block; font-size: var(--text-xs); color: var(--ink-faint); }
+
+.doc-footer {
+  margin-top: var(--space-6);
+  font-size: var(--text-xs);
+  color: var(--ink-faint);
+}
+.doc-footer code { font-size: inherit; }
+
+/* ------------------------------------------------------------ single-file */
+
+.doc-section { padding-bottom: var(--space-7); }
+.doc-section + .doc-section { border-top: var(--rule) solid var(--line); padding-top: var(--space-7); }
+
+/* ------------------------------------------------------------ responsive */
+
+@media (max-width: 78rem) {
+  .main-column { grid-template-columns: minmax(0, 1fr); }
+  .toc { display: none; }
+}
+
+@media (max-width: 60rem) {
+  .doc-shell { grid-template-columns: minmax(0, 1fr); }
+  .sidebar {
+    position: static;
+    height: auto;
+    border-right: 0;
+    border-bottom: var(--rule) solid var(--line);
+  }
+  .sidebar[data-collapsed="true"] .nav-body { display: none; }
+  .nav-toggle { display: inline-flex; }
+  .main-column { padding: var(--space-5) var(--space-4) var(--space-7); }
+}
+
+/* ------------------------------------------------- manual layout refinements */
+
+/*
+ * The technical-manual direction: dense and navigable, but on white with
+ * hairlines rather than borders. Heavier rules and striped rows read as clutter
+ * at this density, and the micro-header treatment is what reads as considered.
+ */
+
+.sidebar { background: var(--bg-sunken); }
+.nav-list a { border-radius: 5px; }
+.nav-list a[aria-current="page"] { background: var(--accent-soft); color: var(--green-deep); border-left-color: var(--green); }
+.toc a.active { color: var(--green); }
+
+
+thead th {
+  background: var(--bg-raised);
+  color: var(--green-deep);
+  font-size: var(--text-xs);
+  letter-spacing: 0.1em;
+  border-bottom: var(--rule) solid var(--line-strong);
+}
+tbody tr:hover { background: var(--accent-soft); }
+td code { color: var(--green-deep); }
+td a > code:only-child { color: var(--green); white-space: normal; overflow-wrap: anywhere; }
+
+.code-block figcaption {
+  background: var(--bg-raised);
+  color: var(--ink-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: var(--text-xs);
+}
+.tok-keyword { font-weight: 600; }
+
+.diagram { background: var(--bg-raised); }
+
+.callout { background: var(--bg-raised); box-shadow: none; }
+.callout-term .callout-label, .callout-important .callout-label { color: var(--green-deep); }
+
+ul li::marker { color: var(--green-mid); }
+
+/* ---------------------------------------------------------------- outline */
+
+/*
+ * The one list of sections. Top-level sections are numbered so a reader can say
+ * "section four" to a colleague; sub-sections hang off a hairline, which shows
+ * the nesting without a second indent level of text.
+ */
+.nav-outline { counter-reset: section; margin: var(--space-2) 0 var(--space-3); }
+.nav-outline li { margin: 0; }
+.nav-outline a {
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  color: var(--ink-muted);
+  padding: var(--space-1) var(--space-2);
+  margin-left: 0;
+}
+.nav-outline [data-depth="2"] { counter-increment: section; }
+.nav-outline [data-depth="2"] > a { display: grid; grid-template-columns: 1.5em minmax(0, 1fr); }
+.nav-outline [data-depth="2"] > a::before {
+  content: counter(section);
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+.nav-outline [data-depth="3"] { margin-left: calc(var(--space-2) + 0.45em); border-left: var(--rule) solid var(--line-strong); }
+.nav-outline [data-depth="3"] > a { padding-left: calc(1.05em - var(--rule)); color: var(--ink-faint); border-radius: 0 5px 5px 0; }
+.nav-outline a.active { color: var(--green-deep); background: var(--accent-soft); font-weight: 600; }
+.nav-outline [data-depth="2"] > a.active::before { color: var(--green); }
+
+/* ---------------------------------------------------------------- measure */
+
+/*
+ * Each block is held to its own measure rather than the column being capped as
+ * a whole, so prose can be narrower than a diagram beside it. Every block
+ * starts at the left edge; the spare width is on the right. Written as a right
+ * margin (not max-width) so the blocks' own vertical margins, and their
+ * collapsing, are left exactly as they were.
+ */
+:is(.doc-content, .doc-section) > :not(.doc-section) {
+  margin-left: 0;
+  margin-right: max(0px, calc(100% - var(--measure)));
+}
+:is(.doc-content, .doc-section) > :is(.diagram, .table-wrap, .doc-columns, .doc-grid, .doc-figure) {
+  margin-left: 0;
+  margin-right: max(0px, calc(100% - var(--measure-wide)));
+}
+
+
+/* ------------------------------------------------------------------ flow */
+
+/*
+ * A flow is a set of use cases, each a row of numbered steps. On the page it is
+ * a compact figure: one row per use case. Blown up, the rows become lanes that
+ * line up step for step, a step shared by every use case is drawn once across
+ * all the lanes, and the reader walks the path with the detail underneath.
+ *
+ * Without scripts, and in print, the figure is what the markup says it is:
+ * named, numbered lists.
+ */
+.flow {
+  margin: var(--space-6) 0;
+  border: var(--rule) solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  position: relative;
+}
+.flow > figcaption { padding: var(--space-3) var(--space-4); border-top: var(--rule) solid var(--line); font-size: var(--text-sm); color: var(--ink-muted); }
+.flow-cases { padding: var(--space-4) var(--space-5) var(--space-2); }
+.flow-case-name { margin: 0 0 var(--space-1); font-weight: 650; }
+.flow-lede { margin: 0 0 var(--space-2); color: var(--ink-muted); font-size: var(--text-sm); }
+.flow-steps { margin: 0 0 var(--space-4); }
+.flow-label::after { content: ". "; }
+
+.flow.is-live .flow-cases { display: none; }
+.flow.is-live { cursor: zoom-in; }
+.flow-preview { padding: var(--space-4) var(--space-4) var(--space-3); display: grid; gap: var(--space-3); }
+.flow-preview[hidden] { display: none; }
+.flow-row-name { display: block; margin-bottom: var(--space-1); font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-faint); }
+.flow-row { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.flow-pill {
+  display: inline-flex; align-items: baseline; gap: 0.4em;
+  padding: 2px var(--space-2);
+  font-size: var(--text-xs); line-height: 1.5;
+  color: var(--green-deep); background: var(--accent-soft);
+  border: var(--rule) solid var(--line-strong); border-radius: 5px;
+}
+.flow-pill .n { color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+.flow-pill.is-shared { background: var(--green); border-color: var(--green-deep); color: #fff; }
+.flow-pill.is-shared .n { color: #fff; }
+.flow-open {
+  position: absolute; top: var(--space-2); right: var(--space-2);
+  padding: 2px var(--space-2);
+  font: inherit; font-size: var(--text-xs);
+  color: var(--ink-faint); background: var(--bg-sunken);
+  border: var(--rule) solid var(--line-strong); border-radius: 4px; cursor: pointer;
+}
+
+dialog.flowbox {
+  width: min(96vw, 78rem);
+  max-width: none;
+  padding: 0;
+  background: var(--bg-raised);
+  color: var(--ink);
+  border: var(--rule) solid var(--line-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+dialog.flowbox::backdrop { background: rgb(0 0 0 / 0.55); backdrop-filter: blur(2px); }
+.flowbox-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) var(--space-5); border-bottom: var(--rule) solid var(--line); }
+.flowbox-title { margin: 0; font-weight: 650; }
+.flow-lanes { display: grid; gap: var(--space-3) 0; padding: var(--space-5) var(--space-5) var(--space-5) var(--space-4); align-items: stretch; }
+.flow-lane-label {
+  grid-column: 1; align-self: center; margin-right: var(--space-4);
+  font: inherit; font-size: var(--text-sm); text-align: left;
+  padding: var(--space-1) var(--space-3);
+  color: var(--ink-faint); background: none;
+  border: 0; border-radius: 999px; cursor: pointer;
+}
+.flow-lane-label[aria-selected="true"] { color: var(--green-deep); font-weight: 600; background: var(--accent-soft); }
+.flow-cell { position: relative; display: flex; padding: 0 var(--space-1); transition: opacity 180ms ease-out; }
+.flow-cell::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1.5px solid var(--line-strong); }
+.flow-cell.is-first::before { left: 50%; }
+.flow-cell.is-last::before { right: 50%; }
+.flow-cell.is-passed::before { border-top-color: var(--green-mid); }
+.flow-cell.is-off { opacity: 0.38; }
+.flow-cell.is-merged { opacity: 1; }
+.flow-cell.is-merged::before { display: none; }
+.flow-chip {
+  position: relative; flex: 1;
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.4em;
+  align-items: baseline; align-content: center;
+  min-height: 3.4rem;
+  padding: var(--space-2) 0.6rem;
+  font: inherit; font-size: var(--text-sm); line-height: 1.3; font-weight: 500; text-align: left;
+  color: var(--ink); background: var(--bg-raised);
+  border: 1.5px solid var(--line-strong); border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.flow-chip .n { font-size: var(--text-xs); color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+.flow-chip small { grid-column: 2; font-size: var(--text-xs); font-weight: 400; color: var(--ink-faint); }
+.flow-chip:hover { border-color: var(--green-mid); }
+.flow-cell.is-passed .flow-chip { border-color: var(--green-mid); background: var(--accent-soft); color: var(--green-deep); }
+.flow-cell.is-on .flow-chip { background: var(--green); border-color: var(--green-deep); color: #fff; }
+.flow-cell.is-on .flow-chip .n, .flow-cell.is-on .flow-chip small { color: #fff; }
+.flow-detail { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-5); align-items: start; padding: var(--space-4) var(--space-5) var(--space-5); border-top: var(--rule) solid var(--line); min-height: 10rem; }
+.flow-count { margin: 0 0 var(--space-1); font-size: var(--text-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
+.flow-step-title { margin: 0 0 var(--space-1); font-size: var(--text-xl); font-weight: 650; }
+.flow-step-text { margin: 0; max-width: 46rem; }
+.flow-nav { display: flex; gap: var(--space-2); align-self: end; }
+.flow-nav button[disabled] { opacity: 0.4; cursor: default; }
+
+/* ------------------------------------------------------------------ book */
+
+/*
+ * A wide screen is a landscape page, and one tall column of text on a landscape
+ * page is a ribbon: two thirds of the width idle while the reader scrolls. So on
+ * a wide screen the document is set like an open book. The text flows through
+ * two columns that exactly fill the window, and the reader turns pages sideways
+ * instead of scrolling down. Nothing is cut to fit: the columns simply continue
+ * to the right, one screen at a time.
+ *
+ * It is a layout, not a mode the content knows about. Narrow screens, print and
+ * a reader who switches it off (data-view="scroll") all get the plain scrolling
+ * page, and with scripts disabled the columns still scroll sideways by hand.
+ */
+.book-bar, .view-toggle, .book-spacer { display: none; }
+
+@media screen and (min-width: 60.01rem) {
+  .view-toggle { display: inline-flex; }
+
+  body:not([data-view="scroll"]) .main-column {
+    height: 100vh;
+    grid-template-rows: minmax(0, 1fr);
+    padding: var(--space-4) var(--space-6) var(--space-3);
+  }
+  body:not([data-view="scroll"]) .doc-content { height: 100%; display: flex; flex-direction: column; }
+  body:not([data-view="scroll"]) .doc-content > * { margin-left: 0; margin-right: 0; }
+  body:not([data-view="scroll"]) .doc-content > .topbar { flex: none; margin-bottom: var(--space-4); }
+
+  body:not([data-view="scroll"]) .book {
+    flex: 1;
+    min-height: 0;
+    columns: 2;
+    column-gap: var(--space-8);
+    column-fill: auto;
+    column-rule: var(--rule) solid var(--line);
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  /* Scripts take over the paging and hide the scrollbar they replace. */
+  body:not([data-view="scroll"]) .book.is-paged { overflow-x: hidden; }
+  body:not([data-view="scroll"]) .book > *,
+  body:not([data-view="scroll"]) .book .doc-section > * { margin-left: 0; margin-right: 0; }
+  body:not([data-view="scroll"]) .book > :first-child { margin-top: 0; }
+  body:not([data-view="scroll"]) .book > .book-spacer { display: block; break-before: column; height: 1px; margin: 0; }
+
+  /* Keep a thing and its caption, or a heading and its first line, together. */
+  body:not([data-view="scroll"]) .book :is(.diagram, .flow, .callout, blockquote, .code-block, tr, li, .doc-figure) { break-inside: avoid; }
+  body:not([data-view="scroll"]) .book :is(h1, h2, h3, h4) { break-after: avoid; }
+  body:not([data-view="scroll"]) .book p { orphans: 2; widows: 2; }
+
+  /* A diagram is one column wide here, so it scales to the column instead of
+     holding its minimum size and running off the page. Expand shows it large. */
+  body:not([data-view="scroll"]) .book .diagram svg { min-width: 0 !important; max-height: 58vh; }
+  body:not([data-view="scroll"]) .book .diagram .diagram-scroll { overflow: visible; background: none; }
+  /* A scrolling box cannot be split between columns, so a long table would run
+     off the bottom of the page. Without its own scrollbar it breaks row by row. */
+  body:not([data-view="scroll"]) .book .table-wrap { overflow: visible; }
+  body:not([data-view="scroll"]) .book thead th { position: static; }
+
+  body:not([data-view="scroll"]) .book-bar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: var(--space-3);
+    padding-top: var(--space-3);
+    border-top: var(--rule) solid var(--line);
+    font-size: var(--text-xs);
+    color: var(--ink-faint);
+    font-variant-numeric: tabular-nums;
+  }
+  .book-nav { display: flex; gap: var(--space-2); }
+  .book-nav button[disabled] { opacity: 0.4; cursor: default; }
+}
+
+/* ---------------------------------------------------------------- print */
+
+@media print {
+  :root { --bg: #fff; --bg-raised: #fff; --bg-sunken: #fff; --bg-code: #f6f6f4; --ink: #000; --line: #ccc; }
+  .sidebar, .toc, .topbar, .copy-btn, .diagram-expand, .page-nav, .nav-filter, .book-bar, .flow-preview { display: none !important; }
+  .flow.is-live .flow-cases { display: block !important; }
+  .doc-shell, .main-column { display: block; padding: 0; }
+  .doc-content { --measure: 100%; --measure-wide: 100%; }
+  a { color: inherit; text-decoration: underline; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.8em; color: #555; }
+  h1, h2, h3, h4 { break-after: avoid; }
+  .code-block, .diagram, .callout, .table-wrap, figure, blockquote { break-inside: avoid; }
+  .diagram[data-variant] .svg-dark { display: none !important; }
+}
+</style>
+
+</head>
+<body>
+<a class="skip-link" href="#doc-main">Skip to content</a>
+<div class="doc-shell">
+<nav class="sidebar" aria-label="Documentation">
+  <a class="brand" href="index.html">comprehend</a>
+  <p class="brand-sub">The one page that explains a repository</p>
+  <div class="nav-body">
+    <input class="nav-filter" type="search" placeholder="Filter (press /)" aria-label="Filter documents" />
+    <p class="nav-group-label">Guide</p><ul class="nav-list"><li><a href="index.html">comprehend</a></li><li><a href="getting-started.html">Getting started</a></li><li><a href="reading-a-page.html">Reading a page</a></li></ul><p class="nav-group-label">Reference</p><ul class="nav-list"><li><a href="authoring-contract.html">The authoring contract</a></li><li><a href="renderer-showcase.html" aria-current="page">Renderer showcase</a><ol class="nav-sublist nav-outline"><li data-depth="2"><a href="#prose-and-inline-marks">Prose and inline marks</a></li><li data-depth="2"><a href="#call-outs">Call-outs</a></li><li data-depth="2"><a href="#lists">Lists</a></li><li data-depth="2"><a href="#tables">Tables</a></li><li data-depth="2"><a href="#code">Code</a></li><li data-depth="2"><a href="#diagrams">Diagrams</a></li><li data-depth="2"><a href="#containers">Containers</a></li><li data-depth="3"><a href="#markdown">Markdown</a></li><li data-depth="3"><a href="#html">HTML</a></li><li data-depth="2"><a href="#actions">Actions</a></li></ol></li></ul><p class="nav-group-label">Example</p><ul class="nav-list"><li><a href="comprehension/index.html">comprehend, explained by itself</a></li></ul>
+  </div>
+</nav>
+<div class="main-column" data-toc="off">
+<main class="doc-content" id="doc-main">
+<div class="topbar">
+  <p class="crumbs">renderer-showcase.md</p>
+  <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="doc-nav">Contents</button>
+  <button class="icon-btn view-toggle" type="button" data-view-toggle aria-label="Reading layout"><span data-view-label>Pages</span></button>
+  <button class="icon-btn" type="button" data-font-toggle aria-label="Toggle body typeface"><span data-font-label>Sans</span></button>
+  <button class="icon-btn" type="button" data-theme-toggle aria-label="Colour theme"><span data-theme-label>Auto</span></button>
+</div>
+<div class="book" data-book>
+<h1 id="renderer-showcase">Renderer showcase<a class="heading-anchor" href="#renderer-showcase" aria-label="Permalink to this section">#</a></h1>
+<p>Every construct the renderer supports, gathered on one page so a change can be checked by <em>looking</em> rather than by inference. Render it and read it in both themes:</p>
+<figure class="code-block" data-lang="bash"><figcaption>sh</figcaption><button class="copy-btn" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="language-bash">node renderer<span class="tok-punct">/</span>comprehend-render<span class="tok-punct">.</span>mjs docs<span class="tok-punct">/</span>renderer-showcase<span class="tok-punct">.</span>md <span class="tok-punct">-</span><span class="tok-punct">-</span>out <span class="tok-punct">/</span>tmp<span class="tok-punct">/</span>comprehend-showcase
+open <span class="tok-punct">/</span>tmp<span class="tok-punct">/</span>comprehend-showcase<span class="tok-punct">/</span>index<span class="tok-punct">.</span>html</code></pre></figure>
+<aside class="callout callout-term" role="note"><p class="callout-label"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.8h7.2L13 4.6V14a.7.7 0 0 1-.7.7H3a.7.7 0 0 1-.7-.7V2.5A.7.7 0 0 1 3 1.8Zm1.6 4.4v1.4h6.2V6.2Zm0 3v1.4h4.3V9.2Z"/></svg><span>Why a showcase page exists</span></p><div class="callout-body"><p>the test suite verifies structure — that tags
+nest, that links resolve, that contrast ratios clear WCAG AA. It cannot verify
+<em>typography</em>: whether the measure reads comfortably, whether a table overflows
+its column, whether small-caps labels sit correctly on their baseline. Those
+failures are invisible to assertions and obvious to eyes, so the pipeline keeps
+a page for eyes.</p></div></aside>
+<h2 id="prose-and-inline-marks">Prose and inline marks<a class="heading-anchor" href="#prose-and-inline-marks" aria-label="Permalink to this section">#</a></h2>
+<p>This paragraph carries the full inline vocabulary: <strong>bold for a key term on first use</strong>, <em>italics for emphasis</em>, <code>inline code</code>, <del>struck-through text</del>, <mark>highlighted text</mark>, a <a href="authoring-contract.html">link to the authoring contract</a>, an autolink <a href="https://example.com">https://example.com</a>, and a footnote reference.<sup class="footnote-ref"><a href="#fn-showcase" id="fnref-showcase" aria-describedby="footnotes-label">1</a></sup></p>
+<p>Emphasis nests properly, which is harder than it looks: <strong>a bold clause containing <em>an italic aside</em> and closing normally</strong>, plus <em><strong>both at once</strong></em>. Identifiers survive intact — <code>snake_case_names</code>, <code>__dunder__</code>, and <code>file.ext:42</code> references.</p>
+<h4 id="a-fourth-level-heading">A fourth-level heading<a class="heading-anchor" href="#a-fourth-level-heading" aria-label="Permalink to this section">#</a></h4>
+<p>Used for a concept transition inside a section, per the voice's visual-hierarchy rule. The table of contents tracks depth 2 to 4.</p>
+<h2 id="call-outs">Call-outs<a class="heading-anchor" href="#call-outs" aria-label="Permalink to this section">#</a></h2>
+<p>Six kinds, each with a distinct treatment. The first is the voice's signature device; the rest are the GitHub alert set, so they render on a forge too.</p>
+<aside class="callout callout-term" role="note"><p class="callout-label"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.8h7.2L13 4.6V14a.7.7 0 0 1-.7.7H3a.7.7 0 0 1-.7-.7V2.5A.7.7 0 0 1 3 1.8Zm1.6 4.4v1.4h6.2V6.2Zm0 3v1.4h4.3V9.2Z"/></svg><span>Coherence</span></p><div class="callout-body"><p>the meta-archetype of holding a system's scales in one view —
+zooming from a single <code>file:line</code> to the objective it serves without losing the
+thread. A definition call-out is a block-quote whose first line is a bold term
+followed by a colon.</p></div></aside>
+<aside class="callout callout-note" role="note"><p class="callout-label"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5A6.5 6.5 0 1 0 8 14.5 6.5 6.5 0 0 0 8 1.5Zm0 3a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8ZM7.1 7.4h1.8v4.2H7.1Z"/></svg><span>Note</span></p><div class="callout-body"><p>Supporting information a reader can absorb in passing.</p></div></aside>
+<aside class="callout callout-tip" role="note"><p class="callout-label"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.2a4.6 4.6 0 0 0-2.7 8.3v1.3c0 .4.3.7.7.7h4c.4 0 .7-.3.7-.7V9.5A4.6 4.6 0 0 0 8 1.2ZM6.3 13h3.4v.8c0 .4-.3.7-.7.7H7c-.4 0-.7-.3-.7-.7Z"/></svg><span>Tip</span></p><div class="callout-body"><p>A shortcut or better approach.</p></div></aside>
+<aside class="callout callout-important" role="note"><p class="callout-label"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2.6C2 2 2.5 1.5 3.1 1.5h9.8c.6 0 1.1.5 1.1 1.1v7.6c0 .6-.5 1.1-1.1 1.1H6.4L3 14.2V11.3h-.9V2.6ZM7.1 3.6h1.8v4.2H7.1Zm.9 5.5a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8Z"/></svg><span>Important</span></p><div class="callout-body"><p>Something that changes what the reader should do.</p></div></aside>
+<aside class="callout callout-warning" role="note"><p class="callout-label"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8.7 1.9a.8.8 0 0 0-1.4 0L1 13.1a.8.8 0 0 0 .7 1.2h12.6a.8.8 0 0 0 .7-1.2ZM7.1 5.4h1.8v4.2H7.1Zm.9 5.5a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8Z"/></svg><span>Warning</span></p><div class="callout-body"><p>A consequence worth avoiding.</p></div></aside>
+<aside class="callout callout-caution" role="note"><p class="callout-label"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.4 1.5h5.2L14.5 5.4v5.2L10.6 14.5H5.4L1.5 10.6V5.4Zm1.7 3h1.8v4.2H7.1Zm.9 5.5a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8Z"/></svg><span>Caution</span></p><div class="callout-body"><p>A risk of damage or data loss.</p></div></aside>
+<blockquote><p>An ordinary block-quote, with no bold lead term, stays an ordinary
+block-quote — so quoting a source and defining a term remain visually
+distinct acts.</p></blockquote>
+<h2 id="lists">Lists<a class="heading-anchor" href="#lists" aria-label="Permalink to this section">#</a></h2>
+<ul>
+<li>A tight list item.</li>
+<li>Another, with nesting beneath it:
+<ul>
+<li>a nested item,</li>
+<li>and a sibling.</li>
+</ul></li>
+<li>A third item.</li>
+</ul>
+<ol>
+<li>Ordered lists carry their own numbering.</li>
+<li>Second step.
+<ol>
+<li>Nested ordered item.</li>
+</ol></li>
+<li>Third step.</li>
+</ol>
+<ul class="task-list">
+<li class="task-item"><input type="checkbox" disabled checked /> A completed task.</li>
+<li class="task-item"><input type="checkbox" disabled /> An outstanding task.</li>
+</ul>
+<h2 id="tables">Tables<a class="heading-anchor" href="#tables" aria-label="Permalink to this section">#</a></h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th>Objective</th><th>Mechanism</th><th style="text-align:center">Status</th><th style="text-align:right">Source</th></tr></thead><tbody>
+<tr><td>Preserve rejected alternatives</td><td>ADR-lite ledger with a mandatory alternatives section</td><td style="text-align:center">shipped</td><td style="text-align:right"><code>decisions.md</code></td></tr>
+<tr><td>Read anywhere without a toolchain</td><td>markdown + mermaid, versioned beside the code</td><td style="text-align:center">shipped</td><td style="text-align:right"><code>README.md</code></td></tr>
+<tr><td>Present well enough to circulate</td><td>zero-dependency HTML renderer</td><td style="text-align:center">shipped</td><td style="text-align:right"><code>renderer/</code></td></tr>
+<tr><td>Prove the value narrative</td><td>OKR-anchored overview</td><td style="text-align:center">planned</td><td style="text-align:right">—</td></tr>
+</tbody></table></div>
+<p>Alignment is honoured (left, left, centre, right). A table wider than its column scrolls inside its own region rather than pushing the page sideways:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th>Component</th><th>Responsibility</th><th>Entry point</th><th>Depends on</th><th>Notes</th><th>Status</th></tr></thead><tbody>
+<tr><td><code>markdown.mjs</code></td><td>markdown to HTML fragment, headings, front matter</td><td><code>renderMarkdown()</code></td><td><code>highlight.mjs</code></td><td>delimiter-stack emphasis, placeholder-protected inline pass</td><td>shipped</td></tr>
+<tr><td><code>sanitize.mjs</code></td><td>scrub raw HTML and SVG</td><td><code>sanitizeHtml()</code></td><td>none</td><td>case-preserving, SVG-aware <code>&lt;style&gt;</code> handling</td><td>shipped</td></tr>
+<tr><td><code>mermaid.mjs</code></td><td>resolve and render diagrams</td><td><code>renderMermaidBlocks()</code></td><td><code>mmdc</code> (optional)</td><td>three modes, always reported</td><td>shipped</td></tr>
+</tbody></table></div>
+<h2 id="code">Code<a class="heading-anchor" href="#code" aria-label="Permalink to this section">#</a></h2>
+<figure class="code-block" data-lang="js"><figcaption>renderer/lib/page.mjs</figcaption><button class="copy-btn" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="language-js"><span class="tok-keyword">export</span> <span class="tok-keyword">function</span> <span class="tok-function">renderPage</span><span class="tok-punct">(</span><span class="tok-punct">{</span> title<span class="tok-punct">,</span> content<span class="tok-punct">,</span> headings <span class="tok-punct">=</span> <span class="tok-punct">[</span><span class="tok-punct">]</span> <span class="tok-punct">}</span><span class="tok-punct">)</span> <span class="tok-punct">{</span>
+  <span class="tok-keyword">const</span> toc <span class="tok-punct">=</span> <span class="tok-function">renderToc</span><span class="tok-punct">(</span>headings<span class="tok-punct">)</span><span class="tok-punct">;</span>          <span class="tok-comment">// omitted when under two entries</span>
+  <span class="tok-keyword">return</span> <span class="tok-string">`&lt;!doctype html&gt;\n&lt;html lang="en-GB"&gt;…`</span><span class="tok-punct">;</span>
+<span class="tok-punct">}</span></code></pre></figure>
+<figure class="code-block" data-lang="python"><figcaption>A second language</figcaption><button class="copy-btn" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="language-python"><span class="tok-keyword">def</span> <span class="tok-function">reconcile</span><span class="tok-punct">(</span>shipped<span class="tok-punct">:</span> set<span class="tok-punct">[</span>str<span class="tok-punct">]</span><span class="tok-punct">,</span> intended<span class="tok-punct">:</span> set<span class="tok-punct">[</span>str<span class="tok-punct">]</span><span class="tok-punct">)</span> <span class="tok-punct">-</span><span class="tok-punct">&gt;</span> dict<span class="tok-punct">[</span>str<span class="tok-punct">,</span> set<span class="tok-punct">[</span>str<span class="tok-punct">]</span><span class="tok-punct">]</span><span class="tok-punct">:</span>
+    <span class="tok-comment">"""Classify every design thread. The gaps are the point."""</span>
+    <span class="tok-keyword">return</span> <span class="tok-punct">{</span>
+        <span class="tok-string">"decided_and_shipped"</span><span class="tok-punct">:</span> shipped <span class="tok-punct">&amp;</span> intended<span class="tok-punct">,</span>
+        <span class="tok-string">"proposed_not_built"</span><span class="tok-punct">:</span> intended <span class="tok-punct">-</span> shipped<span class="tok-punct">,</span>   <span class="tok-comment"># keep the rejection reason</span>
+        <span class="tok-string">"built_without_record"</span><span class="tok-punct">:</span> shipped <span class="tok-punct">-</span> intended<span class="tok-punct">,</span>
+    <span class="tok-punct">}</span></code></pre></figure>
+<figure class="code-block" data-lang="diff"><figcaption>A diff</figcaption><button class="copy-btn" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="language-diff"><span class="tok-del">- diagrams rendered from a CDN at read time</span>
+<span class="tok-ins">+ diagrams baked into the page as static SVG</span></code></pre></figure>
+<figure class="code-block"><button class="copy-btn" type="button" data-copy aria-label="Copy code">Copy</button><pre><code>A fence with no language: no highlighting, just a monospaced block with a very long line that should scroll horizontally inside the block rather than widen the page layout.</code></pre></figure>
+<h2 id="diagrams">Diagrams<a class="heading-anchor" href="#diagrams" aria-label="Permalink to this section">#</a></h2>
+<p>A mermaid flowchart, captioned with what it explains:</p>
+<figure class="diagram" data-variant="static"><button class="diagram-expand" type="button" data-expand aria-label="Expand diagram">Expand</button><div class="diagram-scroll"><div class="svg-light"><svg id="comprehend-d1-light" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" class="flowchart" viewBox="4 4 1442.484375 272.0625" role="graphics-document document" aria-roledescription="flowchart-v2" preserveAspectRatio="xMidYMid meet" style="width:100%;min-width:1010px;max-width:1442px;height:auto"><style>#comprehend-d1-light{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;fill:#171717;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#comprehend-d1-light .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#comprehend-d1-light .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#comprehend-d1-light .error-icon{fill:#ffffff;}#comprehend-d1-light .error-text{fill:#000000;stroke:#000000;}#comprehend-d1-light .edge-thickness-normal{stroke-width:1px;}#comprehend-d1-light .edge-thickness-thick{stroke-width:3.5px;}#comprehend-d1-light .edge-pattern-solid{stroke-dasharray:0;}#comprehend-d1-light .edge-thickness-invisible{stroke-width:0;fill:none;}#comprehend-d1-light .edge-pattern-dashed{stroke-dasharray:3;}#comprehend-d1-light .edge-pattern-dotted{stroke-dasharray:2;}#comprehend-d1-light .marker{fill:#1f7a4d;stroke:#1f7a4d;}#comprehend-d1-light .marker.cross{stroke:#1f7a4d;}#comprehend-d1-light svg{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;}#comprehend-d1-light p{margin:0;}#comprehend-d1-light .label{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;color:#0d4227;}#comprehend-d1-light .cluster-label text{fill:#171717;}#comprehend-d1-light .cluster-label span{color:#171717;}#comprehend-d1-light .cluster-label span p{background-color:transparent;}#comprehend-d1-light .label text,#comprehend-d1-light span{fill:#0d4227;color:#0d4227;}#comprehend-d1-light .node rect,#comprehend-d1-light .node circle,#comprehend-d1-light .node ellipse,#comprehend-d1-light .node polygon,#comprehend-d1-light .node path{fill:#eef6f1;stroke:#15603a;stroke-width:1px;}#comprehend-d1-light .rough-node .label text,#comprehend-d1-light .node .label text,#comprehend-d1-light .image-shape .label,#comprehend-d1-light .icon-shape .label{text-anchor:middle;}#comprehend-d1-light .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#comprehend-d1-light .rough-node .label,#comprehend-d1-light .node .label,#comprehend-d1-light .image-shape .label,#comprehend-d1-light .icon-shape .label{text-align:center;}#comprehend-d1-light .node.clickable{cursor:pointer;}#comprehend-d1-light .root .anchor path{fill:#1f7a4d!important;stroke-width:0;stroke:#1f7a4d;}#comprehend-d1-light .arrowheadPath{fill:#000000;}#comprehend-d1-light .edgePaths .path{stroke:#1f7a4d;stroke-width:1px;}#comprehend-d1-light .flowchart-link{stroke:#1f7a4d;fill:none;}#comprehend-d1-light .edgeLabel{background-color:#ffffff;text-align:center;}#comprehend-d1-light .edgeLabel p{background-color:#ffffff;}#comprehend-d1-light .edgeLabel rect{opacity:0.5;background-color:#ffffff;fill:#ffffff;}#comprehend-d1-light .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#comprehend-d1-light .cluster rect{fill:#f7f8f7;stroke:#d3d6d0;stroke-width:1px;}#comprehend-d1-light .cluster text{fill:#171717;}#comprehend-d1-light .cluster span{color:#171717;}#comprehend-d1-light .node .collapsed-indicator{fill:#d3d6d0;stroke:none;opacity:0.6;}#comprehend-d1-light .node .collapsed-separator{stroke:#d3d6d0;stroke-width:0.75px;}#comprehend-d1-light div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;font-size:12px;background:#ffffff;border:1px solid hsl(0, 0%, 90%);border-radius:2px;pointer-events:none;z-index:100;}#comprehend-d1-light .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#171717;}#comprehend-d1-light rect.text{fill:none;stroke-width:0;}#comprehend-d1-light .icon-shape,#comprehend-d1-light .image-shape{background-color:#ffffff;text-align:center;}#comprehend-d1-light .icon-shape p,#comprehend-d1-light .image-shape p{background-color:#ffffff;padding:2px;}#comprehend-d1-light .icon-shape .label rect,#comprehend-d1-light .image-shape .label rect{opacity:0.5;background-color:#ffffff;fill:#ffffff;}#comprehend-d1-light .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#comprehend-d1-light .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#comprehend-d1-light .node .neo-node{stroke:#15603a;}#comprehend-d1-light [data-look="neo"].node rect,#comprehend-d1-light [data-look="neo"].cluster rect,#comprehend-d1-light [data-look="neo"].node polygon{stroke:url(#comprehend-d1-light-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#comprehend-d1-light [data-look="neo"].swimlane.cluster rect{filter:none;}#comprehend-d1-light [data-look="neo"].node path{stroke:url(#comprehend-d1-light-gradient);stroke-width:1px;}#comprehend-d1-light [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#comprehend-d1-light [data-look="neo"].node .neo-line path{stroke:#15603a;filter:none;}#comprehend-d1-light [data-look="neo"].node circle{stroke:url(#comprehend-d1-light-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#comprehend-d1-light [data-look="neo"].node circle .state-start{fill:#000000;}#comprehend-d1-light [data-look="neo"].icon-shape .icon{fill:url(#comprehend-d1-light-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#comprehend-d1-light [data-look="neo"].icon-shape .icon-neo path{stroke:url(#comprehend-d1-light-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#comprehend-d1-light .node rect,#comprehend-d1-light .node polygon,#comprehend-d1-light .node circle,#comprehend-d1-light .node path{stroke-width:1.5px;}#comprehend-d1-light .node rect{rx:6px;ry:6px;}#comprehend-d1-light .node .nodeLabel,#comprehend-d1-light .node text{font-weight:500;}#comprehend-d1-light .cluster rect{rx:10px;ry:10px;stroke-width:1.25px;}#comprehend-d1-light .cluster-label .nodeLabel,#comprehend-d1-light .cluster-label text{font-weight:650;}#comprehend-d1-light .flowchart-link,#comprehend-d1-light .edgePath .path,#comprehend-d1-light .messageLine0,#comprehend-d1-light .messageLine1{stroke-width:1.75px;}#comprehend-d1-light .edgeLabel,#comprehend-d1-light .edgeLabel p{font-size:14px;font-weight:500;}#comprehend-d1-light .actor{stroke-width:1.5px;rx:6px;ry:6px;}#comprehend-d1-light :root{--mermaid-font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;}</style><g><marker id="comprehend-d1-light_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="comprehend-d1-light_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="comprehend-d1-light_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"/></marker><marker id="comprehend-d1-light_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"/></marker><marker id="comprehend-d1-light_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="comprehend-d1-light_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="comprehend-d1-light_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.25" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"/></marker><marker id="comprehend-d1-light_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"/></marker><marker id="comprehend-d1-light_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"/></marker><marker id="comprehend-d1-light_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"/></marker><marker id="comprehend-d1-light_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"/></marker><marker id="comprehend-d1-light_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"/></marker><g class="root"><g class="clusters"/><g class="edges edgePaths"><path d="M170.28125,149.34895833333331L183.21018218813452,149.34895833333331Q190.28125,149.34895833333331 190.28125,142.27789052146784L190.28125,117.08669281186548Q190.28125,110.015625 197.35231781186548,110.015625L206.28125,110.015625" id="comprehend-d1-light-L_MD_P_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 66.0050048828125 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_MD_P_0" data-points="W3sieCI6MTcwLjI4MTI1LCJ5IjoxNDkuMzQ4OTU4MzMzMzMzMzF9LHsieCI6MTkwLjI4MTI1LCJ5IjoxNDkuMzQ4OTU4MzMzMzMzMzF9LHsieCI6MTkwLjI4MTI1LCJ5IjoxMTAuMDE1NjI1fSx7IngiOjIxMC4yODEyNSwieSI6MTEwLjAxNTYyNX1d" data-look="neo" marker-end="url(#comprehend-d1-light_flowchart-v2-pointEnd-margin)"/><path d="M362.28125,105.34895833333333L375.2101821881345,105.34895833333333Q382.28125,105.34895833333333 382.28125,98.27789052146785L382.28125,43.071067811865476Q382.28125,36 389.3523178118655,36L479.1953125,36L600.140625,36" id="comprehend-d1-light-L_P_F_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 297.88006591796875 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_P_F_0" data-points="W3sieCI6MzYyLjI4MTI1LCJ5IjoxMDUuMzQ4OTU4MzMzMzMzMzN9LHsieCI6MzgyLjI4MTI1LCJ5IjoxMDUuMzQ4OTU4MzMzMzMzMzN9LHsieCI6MzgyLjI4MTI1LCJ5IjozNn0seyJ4Ijo0NzkuMTk1MzEyNSwieSI6MzZ9LHsieCI6NjA0LjE0MDYyNSwieSI6MzZ9XQ==" data-look="neo" marker-end="url(#comprehend-d1-light_flowchart-v2-pointEnd-margin)"/><path d="M362.28125,114.68229166666667L375.2101821881345,114.68229166666667Q382.28125,114.68229166666667 382.28125,121.75335947853215L382.28125,176.96018218813452Q382.28125,184.03125 389.3523178118655,184.03125L398.28125,184.03125" id="comprehend-d1-light-L_P_D_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 96.02069091796875 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_P_D_0" data-points="W3sieCI6MzYyLjI4MTI1LCJ5IjoxMTQuNjgyMjkxNjY2NjY2Njd9LHsieCI6MzgyLjI4MTI1LCJ5IjoxMTQuNjgyMjkxNjY2NjY2Njd9LHsieCI6MzgyLjI4MTI1LCJ5IjoxODQuMDMxMjV9LHsieCI6NDAyLjI4MTI1LCJ5IjoxODQuMDMxMjV9XQ==" data-look="neo" marker-end="url(#comprehend-d1-light_flowchart-v2-pointEnd-margin)"/><path d="M556.109375,184.03125L592.109375,184.03125" id="comprehend-d1-light-L_D_M_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_D_M_0" data-points="W3sieCI6NTU2LjEwOTM3NSwieSI6MTg0LjAzMTI1fSx7IngiOjU5Ni4xMDkzNzUsInkiOjE4NC4wMzEyNX1d" data-look="neo" marker-end="url(#comprehend-d1-light_flowchart-v2-pointEnd-margin)"/><path d="M739.4947635233402,159.35416666666669L764.171875,159.35416666666669L777.1008071881345,159.35416666666669Q784.171875,159.35416666666669 784.171875,152.2830988548012L784.171875,147.10231781186548Q784.171875,140.03125 791.2429428118655,140.03125L861.96875,140.03125" id="comprehend-d1-light-L_M_S_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 132.46864318847656 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_M_S_0" data-points="W3sieCI6NzM5LjQ5NDc2MzUyMzM0MDIsInkiOjE1OS4zNTQxNjY2NjY2NjY2OX0seyJ4Ijo3NjQuMTcxODc1LCJ5IjoxNTkuMzU0MTY2NjY2NjY2Njl9LHsieCI6Nzg0LjE3MTg3NSwieSI6MTU5LjM1NDE2NjY2NjY2NjY5fSx7IngiOjc4NC4xNzE4NzUsInkiOjE0MC4wMzEyNX0seyJ4Ijo4NjUuOTY4NzUsInkiOjE0MC4wMzEyNX1d" data-look="neo" marker-end="url(#comprehend-d1-light_flowchart-v2-pointEnd-margin)"/><path d="M739.4947635233402,208.70833333333331L764.171875,208.70833333333331L777.1008071881345,208.70833333333331Q784.171875,208.70833333333331 784.171875,215.7794011451988L784.171875,220.96018218813452Q784.171875,228.03125 791.2429428118655,228.03125L878.859375,228.03125" id="comprehend-d1-light-L_M_C_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 149.35928344726562 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_M_C_0" data-points="W3sieCI6NzM5LjQ5NDc2MzUyMzM0MDIsInkiOjIwOC43MDgzMzMzMzMzMzMzMX0seyJ4Ijo3NjQuMTcxODc1LCJ5IjoyMDguNzA4MzMzMzMzMzMzMzF9LHsieCI6Nzg0LjE3MTg3NSwieSI6MjA4LjcwODMzMzMzMzMzMzMxfSx7IngiOjc4NC4xNzE4NzUsInkiOjIyOC4wMzEyNX0seyJ4Ijo4ODIuODU5Mzc1LCJ5IjoyMjguMDMxMjV9XQ==" data-look="neo" marker-end="url(#comprehend-d1-light_flowchart-v2-pointEnd-margin)"/><path d="M756.140625,36L815.0703125,36L960.2265625,36L1067.4133071881345,36Q1074.484375,36 1074.484375,43.071067811865476L1074.484375,118.96018218813454Q1074.484375,126.03125000000001 1081.5554428118655,126.03125000000001L1090.484375,126.03125000000001" id="comprehend-d1-light-L_F_PG_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 415.0466613769531 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_F_PG_0" data-points="W3sieCI6NzU2LjE0MDYyNSwieSI6MzZ9LHsieCI6ODE1LjA3MDMxMjUsInkiOjM2fSx7IngiOjk2MC4yMjY1NjI1LCJ5IjozNn0seyJ4IjoxMDc0LjQ4NDM3NSwieSI6MzZ9LHsieCI6MTA3NC40ODQzNzUsInkiOjEyNi4wMzEyNTAwMDAwMDAwMX0seyJ4IjoxMDk0LjQ4NDM3NSwieSI6MTI2LjAzMTI1MDAwMDAwMDAxfV0=" data-look="neo" marker-end="url(#comprehend-d1-light_flowchart-v2-pointEnd-margin)"/><path d="M1054.484375,140.03125L1090.484375,140.03125" id="comprehend-d1-light-L_S_PG_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_S_PG_0" data-points="W3sieCI6MTA1NC40ODQzNzUsInkiOjE0MC4wMzEyNX0seyJ4IjoxMDk0LjQ4NDM3NSwieSI6MTQwLjAzMTI1fV0=" data-look="neo" marker-end="url(#comprehend-d1-light_flowchart-v2-pointEnd-margin)"/><path d="M1037.59375,228.03125L1067.4133071881345,228.03125Q1074.484375,228.03125 1074.484375,220.96018218813452L1074.484375,161.10231781186548Q1074.484375,154.03125 1081.5554428118655,154.03125L1090.484375,154.03125" id="comprehend-d1-light-L_C_PG_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 117.56231689453125 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_C_PG_0" data-points="W3sieCI6MTAzNy41OTM3NSwieSI6MjI4LjAzMTI1fSx7IngiOjEwNzQuNDg0Mzc1LCJ5IjoyMjguMDMxMjV9LHsieCI6MTA3NC40ODQzNzUsInkiOjE1NC4wMzEyNX0seyJ4IjoxMDk0LjQ4NDM3NSwieSI6MTU0LjAzMTI1fV0=" data-look="neo" marker-end="url(#comprehend-d1-light_flowchart-v2-pointEnd-margin)"/><path d="M1246.484375,140.03125L1282.484375,140.03125" id="comprehend-d1-light-L_PG_OUT_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_PG_OUT_0" data-points="W3sieCI6MTI0Ni40ODQzNzUsInkiOjE0MC4wMzEyNX0seyJ4IjoxMjg2LjQ4NDM3NSwieSI6MTQwLjAzMTI1fV0=" data-look="neo" marker-end="url(#comprehend-d1-light_flowchart-v2-pointEnd-margin)"/><path d="M170.28125,158.68229166666663L183.21018218813452,158.68229166666663Q190.28125,158.68229166666663 190.28125,165.7533594785321L190.28125,190.94455718813452Q190.28125,198.015625 197.35231781186548,198.015625L206.28125,198.015625" id="comprehend-d1-light-L_MD_GH_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 66.00502014160156 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_MD_GH_0" data-points="W3sieCI6MTcwLjI4MTI1LCJ5IjoxNTguNjgyMjkxNjY2NjY2NjN9LHsieCI6MTkwLjI4MTI1LCJ5IjoxNTguNjgyMjkxNjY2NjY2NjN9LHsieCI6MTkwLjI4MTI1LCJ5IjoxOTguMDE1NjI1fSx7IngiOjIxMC4yODEyNSwieSI6MTk4LjAxNTYyNX1d" data-look="neo" marker-end="url(#comprehend-d1-light_flowchart-v2-pointEnd-margin)"/></g><g class="edgeLabels"><g class="edgeLabel" transform="translate(815.0703125, 139.53125)"><g class="label" data-id="L_M_S_0" transform="translate(-10.8984375, -10.5)"><foreignObject width="21.796875" height="21"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>yes</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(815.0703125, 227.53125)"><g class="label" data-id="L_M_C_0" transform="translate(-7.7890625, -10.5)"><foreignObject width="15.578125" height="21"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>no</p></span></div></foreignObject></g></g></g><g class="nodes"><g class="node default" id="comprehend-d1-light-flowchart-MD-0" data-look="neo" transform="translate(91.140625, 154.015625)"><rect class="basic label-container" style="" x="-79.140625" y="-24" width="158.28125" height="48"/><g class="label" style="" transform="translate(-63.140625, -12)"><rect/><foreignObject width="126.28125" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 170px; text-align: center;"><span class="nodeLabel"><p>markdown source</p></span></div></foreignObject></g></g><g class="node default" id="comprehend-d1-light-flowchart-P-1" data-look="neo" transform="translate(286.28125, 110.015625)"><rect class="basic label-container" style="" x="-76" y="-24" width="152" height="48"/><g class="label" style="" transform="translate(-60, -12)"><rect/><foreignObject width="120" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 170px; text-align: center; width: 120px;"><span class="nodeLabel"><p>parser</p></span></div></foreignObject></g></g><g class="node default" id="comprehend-d1-light-flowchart-F-3" data-look="neo" transform="translate(680.140625, 36)"><rect class="basic label-container" style="" x="-76" y="-24" width="152" height="48"/><g class="label" style="" transform="translate(-60, -12)"><rect/><foreignObject width="120" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 170px; text-align: center; width: 120px;"><span class="nodeLabel"><p>HTML fragment</p></span></div></foreignObject></g></g><g class="node default" id="comprehend-d1-light-flowchart-D-5" data-look="neo" transform="translate(479.1953125, 184.03125)"><rect class="basic label-container" style="" x="-76.9140625" y="-24" width="153.828125" height="48"/><g class="label" style="" transform="translate(-60.9140625, -12)"><rect/><foreignObject width="121.828125" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 170px; text-align: center;"><span class="nodeLabel"><p>diagram collector</p></span></div></foreignObject></g></g><g class="node default" id="comprehend-d1-light-flowchart-M-7" data-look="neo" transform="translate(680.140625, 184.03125)"><polygon points="84.03125,0 168.0625,-84.03125 84.03125,-168.0625 0,-84.03125" class="label-container" transform="translate(-83.53125, 84.03125)"/><g class="label" style="" transform="translate(-60.03125, -12)"><rect/><foreignObject width="120.0625" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 170px; text-align: center;"><span class="nodeLabel"><p>mmdc available?</p></span></div></foreignObject></g></g><g class="node default" id="comprehend-d1-light-flowchart-S-9" data-look="neo" transform="translate(960.2265625, 140.03125)"><rect class="basic label-container" style="" x="-94.2578125" y="-24" width="188.515625" height="48"/><g class="label" style="" transform="translate(-78.2578125, -12)"><rect/><foreignObject width="156.515625" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 170px; text-align: center;"><span class="nodeLabel"><p>static SVG, per theme</p></span></div></foreignObject></g></g><g class="node default" id="comprehend-d1-light-flowchart-C-11" data-look="neo" transform="translate(960.2265625, 228.03125)"><rect class="basic label-container" style="" x="-77.3671875" y="-24" width="154.734375" height="48"/><g class="label" style="" transform="translate(-61.3671875, -12)"><rect/><foreignObject width="122.734375" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 170px; text-align: center;"><span class="nodeLabel"><p>client-side render</p></span></div></foreignObject></g></g><g class="node default" id="comprehend-d1-light-flowchart-PG-13" data-look="neo" transform="translate(1170.484375, 140.03125)"><rect class="basic label-container" style="" x="-76" y="-24" width="152" height="48"/><g class="label" style="" transform="translate(-60, -12)"><rect/><foreignObject width="120" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 170px; text-align: center; width: 120px;"><span class="nodeLabel"><p>page shell</p></span></div></foreignObject></g></g><g class="node default" id="comprehend-d1-light-flowchart-OUT-19" data-look="neo" transform="translate(1362.484375, 140.03125)"><rect class="basic label-container" style="" x="-76" y="-24" width="152" height="48"/><g class="label" style="" transform="translate(-60, -12)"><rect/><foreignObject width="120" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 170px; text-align: center; width: 120px;"><span class="nodeLabel"><p>HTML site</p></span></div></foreignObject></g></g><g class="node default" id="comprehend-d1-light-flowchart-GH-21" data-look="neo" transform="translate(286.28125, 198.015625)"><rect class="basic label-container" style="" x="-76" y="-24" width="152" height="48"/><g class="label" style="" transform="translate(-60, -12)"><rect/><foreignObject width="120" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 170px; text-align: center; width: 120px;"><span class="nodeLabel"><p>forge view</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="comprehend-d1-light-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.06" flood-color="#000000"/></filter></defs><defs><filter id="comprehend-d1-light-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.06" flood-color="#000000"/></filter></defs><linearGradient id="comprehend-d1-light-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#15603a" stop-opacity="1"/><stop offset="100%" stop-color="#d3d6d0" stop-opacity="1"/></linearGradient></svg></div><div class="svg-dark"><svg id="comprehend-d1-dark" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" class="flowchart" viewBox="4 4 1442.484375 272.0625" role="graphics-document document" aria-roledescription="flowchart-v2" preserveAspectRatio="xMidYMid meet" style="width:100%;min-width:1010px;max-width:1442px;height:auto"><style>#comprehend-d1-dark{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;fill:#ecece4;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#comprehend-d1-dark .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#comprehend-d1-dark .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#comprehend-d1-dark .error-icon{fill:#14140f;}#comprehend-d1-dark .error-text{fill:#ebebf0;stroke:#ebebf0;}#comprehend-d1-dark .edge-thickness-normal{stroke-width:1px;}#comprehend-d1-dark .edge-thickness-thick{stroke-width:3.5px;}#comprehend-d1-dark .edge-pattern-solid{stroke-dasharray:0;}#comprehend-d1-dark .edge-thickness-invisible{stroke-width:0;fill:none;}#comprehend-d1-dark .edge-pattern-dashed{stroke-dasharray:3;}#comprehend-d1-dark .edge-pattern-dotted{stroke-dasharray:2;}#comprehend-d1-dark .marker{fill:#6fc79b;stroke:#6fc79b;}#comprehend-d1-dark .marker.cross{stroke:#6fc79b;}#comprehend-d1-dark svg{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;}#comprehend-d1-dark p{margin:0;}#comprehend-d1-dark .label{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;color:#a3dcb9;}#comprehend-d1-dark .cluster-label text{fill:#ecece4;}#comprehend-d1-dark .cluster-label span{color:#ecece4;}#comprehend-d1-dark .cluster-label span p{background-color:transparent;}#comprehend-d1-dark .label text,#comprehend-d1-dark span{fill:#a3dcb9;color:#a3dcb9;}#comprehend-d1-dark .node rect,#comprehend-d1-dark .node circle,#comprehend-d1-dark .node ellipse,#comprehend-d1-dark .node polygon,#comprehend-d1-dark .node path{fill:#16251d;stroke:#8fd0aa;stroke-width:1px;}#comprehend-d1-dark .rough-node .label text,#comprehend-d1-dark .node .label text,#comprehend-d1-dark .image-shape .label,#comprehend-d1-dark .icon-shape .label{text-anchor:middle;}#comprehend-d1-dark .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#comprehend-d1-dark .rough-node .label,#comprehend-d1-dark .node .label,#comprehend-d1-dark .image-shape .label,#comprehend-d1-dark .icon-shape .label{text-align:center;}#comprehend-d1-dark .node.clickable{cursor:pointer;}#comprehend-d1-dark .root .anchor path{fill:#6fc79b!important;stroke-width:0;stroke:#6fc79b;}#comprehend-d1-dark .arrowheadPath{fill:#ebebf0;}#comprehend-d1-dark .edgePaths .path{stroke:#6fc79b;stroke-width:1px;}#comprehend-d1-dark .flowchart-link{stroke:#6fc79b;fill:none;}#comprehend-d1-dark .edgeLabel{background-color:#1c1c17;text-align:center;}#comprehend-d1-dark .edgeLabel p{background-color:#1c1c17;}#comprehend-d1-dark .edgeLabel rect{opacity:0.5;background-color:#1c1c17;fill:#1c1c17;}#comprehend-d1-dark .labelBkg{background-color:rgba(28, 28, 23, 0.5);}#comprehend-d1-dark .cluster rect{fill:#1c1c17;stroke:#45453a;stroke-width:1px;}#comprehend-d1-dark .cluster text{fill:#ecece4;}#comprehend-d1-dark .cluster span{color:#ecece4;}#comprehend-d1-dark .node .collapsed-indicator{fill:#45453a;stroke:none;opacity:0.6;}#comprehend-d1-dark .node .collapsed-separator{stroke:#45453a;stroke-width:0.75px;}#comprehend-d1-dark div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;font-size:12px;background:#14140f;border:1px solid hsl(60, 0%, 0%);border-radius:2px;pointer-events:none;z-index:100;}#comprehend-d1-dark .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#ecece4;}#comprehend-d1-dark rect.text{fill:none;stroke-width:0;}#comprehend-d1-dark .icon-shape,#comprehend-d1-dark .image-shape{background-color:#1c1c17;text-align:center;}#comprehend-d1-dark .icon-shape p,#comprehend-d1-dark .image-shape p{background-color:#1c1c17;padding:2px;}#comprehend-d1-dark .icon-shape .label rect,#comprehend-d1-dark .image-shape .label rect{opacity:0.5;background-color:#1c1c17;fill:#1c1c17;}#comprehend-d1-dark .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#comprehend-d1-dark .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#comprehend-d1-dark .node .neo-node{stroke:#8fd0aa;}#comprehend-d1-dark [data-look="neo"].node rect,#comprehend-d1-dark [data-look="neo"].cluster rect,#comprehend-d1-dark [data-look="neo"].node polygon{stroke:url(#comprehend-d1-dark-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#comprehend-d1-dark [data-look="neo"].swimlane.cluster rect{filter:none;}#comprehend-d1-dark [data-look="neo"].node path{stroke:url(#comprehend-d1-dark-gradient);stroke-width:1px;}#comprehend-d1-dark [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#comprehend-d1-dark [data-look="neo"].node .neo-line path{stroke:#8fd0aa;filter:none;}#comprehend-d1-dark [data-look="neo"].node circle{stroke:url(#comprehend-d1-dark-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#comprehend-d1-dark [data-look="neo"].node circle .state-start{fill:#000000;}#comprehend-d1-dark [data-look="neo"].icon-shape .icon{fill:url(#comprehend-d1-dark-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#comprehend-d1-dark [data-look="neo"].icon-shape .icon-neo path{stroke:url(#comprehend-d1-dark-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#comprehend-d1-dark .node rect,#comprehend-d1-dark .node polygon,#comprehend-d1-dark .node circle,#comprehend-d1-dark .node path{stroke-width:1.5px;}#comprehend-d1-dark .node rect{rx:6px;ry:6px;}#comprehend-d1-dark .node .nodeLabel,#comprehend-d1-dark .node text{font-weight:500;}#comprehend-d1-dark .cluster rect{rx:10px;ry:10px;stroke-width:1.25px;}#comprehend-d1-dark .cluster-label .nodeLabel,#comprehend-d1-dark .cluster-label text{font-weight:650;}#comprehend-d1-dark .flowchart-link,#comprehend-d1-dark .edgePath .path,#comprehend-d1-dark .messageLine0,#comprehend-d1-dark .messageLine1{stroke-width:1.75px;}#comprehend-d1-dark .edgeLabel,#comprehend-d1-dark .edgeLabel p{font-size:14px;font-weight:500;}#comprehend-d1-dark .actor{stroke-width:1.5px;rx:6px;ry:6px;}#comprehend-d1-dark :root{--mermaid-font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;}</style><g><marker id="comprehend-d1-dark_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="comprehend-d1-dark_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="comprehend-d1-dark_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"/></marker><marker id="comprehend-d1-dark_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"/></marker><marker id="comprehend-d1-dark_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="comprehend-d1-dark_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="comprehend-d1-dark_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.25" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"/></marker><marker id="comprehend-d1-dark_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"/></marker><marker id="comprehend-d1-dark_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"/></marker><marker id="comprehend-d1-dark_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"/></marker><marker id="comprehend-d1-dark_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"/></marker><marker id="comprehend-d1-dark_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"/></marker><g class="root"><g class="clusters"/><g class="edges edgePaths"><path d="M170.28125,149.34895833333331L183.21018218813452,149.34895833333331Q190.28125,149.34895833333331 190.28125,142.27789052146784L190.28125,117.08669281186548Q190.28125,110.015625 197.35231781186548,110.015625L206.28125,110.015625" id="comprehend-d1-dark-L_MD_P_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 66.0050048828125 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_MD_P_0" data-points="W3sieCI6MTcwLjI4MTI1LCJ5IjoxNDkuMzQ4OTU4MzMzMzMzMzF9LHsieCI6MTkwLjI4MTI1LCJ5IjoxNDkuMzQ4OTU4MzMzMzMzMzF9LHsieCI6MTkwLjI4MTI1LCJ5IjoxMTAuMDE1NjI1fSx7IngiOjIxMC4yODEyNSwieSI6MTEwLjAxNTYyNX1d" data-look="neo" marker-end="url(#comprehend-d1-dark_flowchart-v2-pointEnd-margin)"/><path d="M362.28125,105.34895833333333L375.2101821881345,105.34895833333333Q382.28125,105.34895833333333 382.28125,98.27789052146785L382.28125,43.071067811865476Q382.28125,36 389.3523178118655,36L479.1953125,36L600.140625,36" id="comprehend-d1-dark-L_P_F_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 297.88006591796875 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_P_F_0" data-points="W3sieCI6MzYyLjI4MTI1LCJ5IjoxMDUuMzQ4OTU4MzMzMzMzMzN9LHsieCI6MzgyLjI4MTI1LCJ5IjoxMDUuMzQ4OTU4MzMzMzMzMzN9LHsieCI6MzgyLjI4MTI1LCJ5IjozNn0seyJ4Ijo0NzkuMTk1MzEyNSwieSI6MzZ9LHsieCI6NjA0LjE0MDYyNSwieSI6MzZ9XQ==" data-look="neo" marker-end="url(#comprehend-d1-dark_flowchart-v2-pointEnd-margin)"/><path d="M362.28125,114.68229166666667L375.2101821881345,114.68229166666667Q382.28125,114.68229166666667 382.28125,121.75335947853215L382.28125,176.96018218813452Q382.28125,184.03125 389.3523178118655,184.03125L398.28125,184.03125" id="comprehend-d1-dark-L_P_D_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 96.02069091796875 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_P_D_0" data-points="W3sieCI6MzYyLjI4MTI1LCJ5IjoxMTQuNjgyMjkxNjY2NjY2Njd9LHsieCI6MzgyLjI4MTI1LCJ5IjoxMTQuNjgyMjkxNjY2NjY2Njd9LHsieCI6MzgyLjI4MTI1LCJ5IjoxODQuMDMxMjV9LHsieCI6NDAyLjI4MTI1LCJ5IjoxODQuMDMxMjV9XQ==" data-look="neo" marker-end="url(#comprehend-d1-dark_flowchart-v2-pointEnd-margin)"/><path d="M556.109375,184.03125L592.109375,184.03125" id="comprehend-d1-dark-L_D_M_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_D_M_0" data-points="W3sieCI6NTU2LjEwOTM3NSwieSI6MTg0LjAzMTI1fSx7IngiOjU5Ni4xMDkzNzUsInkiOjE4NC4wMzEyNX1d" data-look="neo" marker-end="url(#comprehend-d1-dark_flowchart-v2-pointEnd-margin)"/><path d="M739.4947635233402,159.35416666666669L764.171875,159.35416666666669L777.1008071881345,159.35416666666669Q784.171875,159.35416666666669 784.171875,152.2830988548012L784.171875,147.10231781186548Q784.171875,140.03125 791.2429428118655,140.03125L861.96875,140.03125" id="comprehend-d1-dark-L_M_S_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 132.46864318847656 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_M_S_0" data-points="W3sieCI6NzM5LjQ5NDc2MzUyMzM0MDIsInkiOjE1OS4zNTQxNjY2NjY2NjY2OX0seyJ4Ijo3NjQuMTcxODc1LCJ5IjoxNTkuMzU0MTY2NjY2NjY2Njl9LHsieCI6Nzg0LjE3MTg3NSwieSI6MTU5LjM1NDE2NjY2NjY2NjY5fSx7IngiOjc4NC4xNzE4NzUsInkiOjE0MC4wMzEyNX0seyJ4Ijo4NjUuOTY4NzUsInkiOjE0MC4wMzEyNX1d" data-look="neo" marker-end="url(#comprehend-d1-dark_flowchart-v2-pointEnd-margin)"/><path d="M739.4947635233402,208.70833333333331L764.171875,208.70833333333331L777.1008071881345,208.70833333333331Q784.171875,208.70833333333331 784.171875,215.7794011451988L784.171875,220.96018218813452Q784.171875,228.03125 791.2429428118655,228.03125L878.859375,228.03125" id="comprehend-d1-dark-L_M_C_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 149.35928344726562 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_M_C_0" data-points="W3sieCI6NzM5LjQ5NDc2MzUyMzM0MDIsInkiOjIwOC43MDgzMzMzMzMzMzMzMX0seyJ4Ijo3NjQuMTcxODc1LCJ5IjoyMDguNzA4MzMzMzMzMzMzMzF9LHsieCI6Nzg0LjE3MTg3NSwieSI6MjA4LjcwODMzMzMzMzMzMzMxfSx7IngiOjc4NC4xNzE4NzUsInkiOjIyOC4wMzEyNX0seyJ4Ijo4ODIuODU5Mzc1LCJ5IjoyMjguMDMxMjV9XQ==" data-look="neo" marker-end="url(#comprehend-d1-dark_flowchart-v2-pointEnd-margin)"/><path d="M756.140625,36L815.0703125,36L960.2265625,36L1067.4133071881345,36Q1074.484375,36 1074.484375,43.071067811865476L1074.484375,118.96018218813454Q1074.484375,126.03125000000001 1081.5554428118655,126.03125000000001L1090.484375,126.03125000000001" id="comprehend-d1-dark-L_F_PG_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 415.0466613769531 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_F_PG_0" data-points="W3sieCI6NzU2LjE0MDYyNSwieSI6MzZ9LHsieCI6ODE1LjA3MDMxMjUsInkiOjM2fSx7IngiOjk2MC4yMjY1NjI1LCJ5IjozNn0seyJ4IjoxMDc0LjQ4NDM3NSwieSI6MzZ9LHsieCI6MTA3NC40ODQzNzUsInkiOjEyNi4wMzEyNTAwMDAwMDAwMX0seyJ4IjoxMDk0LjQ4NDM3NSwieSI6MTI2LjAzMTI1MDAwMDAwMDAxfV0=" data-look="neo" marker-end="url(#comprehend-d1-dark_flowchart-v2-pointEnd-margin)"/><path d="M1054.484375,140.03125L1090.484375,140.03125" id="comprehend-d1-dark-L_S_PG_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_S_PG_0" data-points="W3sieCI6MTA1NC40ODQzNzUsInkiOjE0MC4wMzEyNX0seyJ4IjoxMDk0LjQ4NDM3NSwieSI6MTQwLjAzMTI1fV0=" data-look="neo" marker-end="url(#comprehend-d1-dark_flowchart-v2-pointEnd-margin)"/><path d="M1037.59375,228.03125L1067.4133071881345,228.03125Q1074.484375,228.03125 1074.484375,220.96018218813452L1074.484375,161.10231781186548Q1074.484375,154.03125 1081.5554428118655,154.03125L1090.484375,154.03125" id="comprehend-d1-dark-L_C_PG_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 117.56231689453125 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_C_PG_0" data-points="W3sieCI6MTAzNy41OTM3NSwieSI6MjI4LjAzMTI1fSx7IngiOjEwNzQuNDg0Mzc1LCJ5IjoyMjguMDMxMjV9LHsieCI6MTA3NC40ODQzNzUsInkiOjE1NC4wMzEyNX0seyJ4IjoxMDk0LjQ4NDM3NSwieSI6MTU0LjAzMTI1fV0=" data-look="neo" marker-end="url(#comprehend-d1-dark_flowchart-v2-pointEnd-margin)"/><path d="M1246.484375,140.03125L1282.484375,140.03125" id="comprehend-d1-dark-L_PG_OUT_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_PG_OUT_0" data-points="W3sieCI6MTI0Ni40ODQzNzUsInkiOjE0MC4wMzEyNX0seyJ4IjoxMjg2LjQ4NDM3NSwieSI6MTQwLjAzMTI1fV0=" data-look="neo" marker-end="url(#comprehend-d1-dark_flowchart-v2-pointEnd-margin)"/><path d="M170.28125,158.68229166666663L183.21018218813452,158.68229166666663Q190.28125,158.68229166666663 190.28125,165.7533594785321L190.28125,190.94455718813452Q190.28125,198.015625 197.35231781186548,198.015625L206.28125,198.015625" id="comprehend-d1-dark-L_MD_GH_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 66.00502014160156 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_MD_GH_0" data-points="W3sieCI6MTcwLjI4MTI1LCJ5IjoxNTguNjgyMjkxNjY2NjY2NjN9LHsieCI6MTkwLjI4MTI1LCJ5IjoxNTguNjgyMjkxNjY2NjY2NjN9LHsieCI6MTkwLjI4MTI1LCJ5IjoxOTguMDE1NjI1fSx7IngiOjIxMC4yODEyNSwieSI6MTk4LjAxNTYyNX1d" data-look="neo" marker-end="url(#comprehend-d1-dark_flowchart-v2-pointEnd-margin)"/></g><g class="edgeLabels"><g class="edgeLabel" transform="translate(815.0703125, 139.53125)"><g class="label" data-id="L_M_S_0" transform="translate(-10.8984375, -10.5)"><foreignObject width="21.796875" height="21"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>yes</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(815.0703125, 227.53125)"><g class="label" data-id="L_M_C_0" transform="translate(-7.7890625, -10.5)"><foreignObject width="15.578125" height="21"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>no</p></span></div></foreignObject></g></g></g><g class="nodes"><g class="node default" id="comprehend-d1-dark-flowchart-MD-0" data-look="neo" transform="translate(91.140625, 154.015625)"><rect class="basic label-container" style="" x="-79.140625" y="-24" width="158.28125" height="48"/><g class="label" style="" transform="translate(-63.140625, -12)"><rect/><foreignObject width="126.28125" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 170px; text-align: center;"><span class="nodeLabel"><p>markdown source</p></span></div></foreignObject></g></g><g class="node default" id="comprehend-d1-dark-flowchart-P-1" data-look="neo" transform="translate(286.28125, 110.015625)"><rect class="basic label-container" style="" x="-76" y="-24" width="152" height="48"/><g class="label" style="" transform="translate(-60, -12)"><rect/><foreignObject width="120" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 170px; text-align: center; width: 120px;"><span class="nodeLabel"><p>parser</p></span></div></foreignObject></g></g><g class="node default" id="comprehend-d1-dark-flowchart-F-3" data-look="neo" transform="translate(680.140625, 36)"><rect class="basic label-container" style="" x="-76" y="-24" width="152" height="48"/><g class="label" style="" transform="translate(-60, -12)"><rect/><foreignObject width="120" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 170px; text-align: center; width: 120px;"><span class="nodeLabel"><p>HTML fragment</p></span></div></foreignObject></g></g><g class="node default" id="comprehend-d1-dark-flowchart-D-5" data-look="neo" transform="translate(479.1953125, 184.03125)"><rect class="basic label-container" style="" x="-76.9140625" y="-24" width="153.828125" height="48"/><g class="label" style="" transform="translate(-60.9140625, -12)"><rect/><foreignObject width="121.828125" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 170px; text-align: center;"><span class="nodeLabel"><p>diagram collector</p></span></div></foreignObject></g></g><g class="node default" id="comprehend-d1-dark-flowchart-M-7" data-look="neo" transform="translate(680.140625, 184.03125)"><polygon points="84.03125,0 168.0625,-84.03125 84.03125,-168.0625 0,-84.03125" class="label-container" transform="translate(-83.53125, 84.03125)"/><g class="label" style="" transform="translate(-60.03125, -12)"><rect/><foreignObject width="120.0625" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 170px; text-align: center;"><span class="nodeLabel"><p>mmdc available?</p></span></div></foreignObject></g></g><g class="node default" id="comprehend-d1-dark-flowchart-S-9" data-look="neo" transform="translate(960.2265625, 140.03125)"><rect class="basic label-container" style="" x="-94.2578125" y="-24" width="188.515625" height="48"/><g class="label" style="" transform="translate(-78.2578125, -12)"><rect/><foreignObject width="156.515625" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 170px; text-align: center;"><span class="nodeLabel"><p>static SVG, per theme</p></span></div></foreignObject></g></g><g class="node default" id="comprehend-d1-dark-flowchart-C-11" data-look="neo" transform="translate(960.2265625, 228.03125)"><rect class="basic label-container" style="" x="-77.3671875" y="-24" width="154.734375" height="48"/><g class="label" style="" transform="translate(-61.3671875, -12)"><rect/><foreignObject width="122.734375" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 170px; text-align: center;"><span class="nodeLabel"><p>client-side render</p></span></div></foreignObject></g></g><g class="node default" id="comprehend-d1-dark-flowchart-PG-13" data-look="neo" transform="translate(1170.484375, 140.03125)"><rect class="basic label-container" style="" x="-76" y="-24" width="152" height="48"/><g class="label" style="" transform="translate(-60, -12)"><rect/><foreignObject width="120" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 170px; text-align: center; width: 120px;"><span class="nodeLabel"><p>page shell</p></span></div></foreignObject></g></g><g class="node default" id="comprehend-d1-dark-flowchart-OUT-19" data-look="neo" transform="translate(1362.484375, 140.03125)"><rect class="basic label-container" style="" x="-76" y="-24" width="152" height="48"/><g class="label" style="" transform="translate(-60, -12)"><rect/><foreignObject width="120" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 170px; text-align: center; width: 120px;"><span class="nodeLabel"><p>HTML site</p></span></div></foreignObject></g></g><g class="node default" id="comprehend-d1-dark-flowchart-GH-21" data-look="neo" transform="translate(286.28125, 198.015625)"><rect class="basic label-container" style="" x="-76" y="-24" width="152" height="48"/><g class="label" style="" transform="translate(-60, -12)"><rect/><foreignObject width="120" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 170px; text-align: center; width: 120px;"><span class="nodeLabel"><p>forge view</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="comprehend-d1-dark-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.06" flood-color="#000000"/></filter></defs><defs><filter id="comprehend-d1-dark-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.06" flood-color="#000000"/></filter></defs><linearGradient id="comprehend-d1-dark-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#8fd0aa" stop-opacity="1"/><stop offset="100%" stop-color="#45453a" stop-opacity="1"/></linearGradient></svg></div></div><figcaption>How a document becomes two artefacts</figcaption></figure>
+<p>A sequence diagram, for a runtime path:</p>
+<figure class="diagram" data-variant="static"><button class="diagram-expand" type="button" data-expand aria-label="Expand diagram">Expand</button><div class="diagram-scroll"><div class="svg-light"><svg id="comprehend-d2-light" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-50 -10 794 541" role="graphics-document document" aria-roledescription="sequence" preserveAspectRatio="xMidYMid meet" style="width:100%;min-width:556px;max-width:794px;height:auto"><g><rect x="544" y="417" fill="#eaeaea" stroke="#666" width="150" height="73" name="M" rx="6" ry="6" class="actor actor-bottom" data-look="neo" filter="url(#comprehend-d2-light-drop-shadow)"/><text x="619" y="453.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400; font-family: ui-sans-serif, system-ui, -apple-system, &quot;Segoe UI Variable Text&quot;, &quot;Segoe UI&quot;, Inter, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif;"><tspan x="619" dy="0">mermaid pipeline</tspan></text></g><g><rect x="276.5" y="417" fill="#eaeaea" stroke="#666" width="161" height="73" name="R" rx="6" ry="6" class="actor actor-bottom" data-look="neo" filter="url(#comprehend-d2-light-drop-shadow)"/><text x="357" y="453.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400; font-family: ui-sans-serif, system-ui, -apple-system, &quot;Segoe UI Variable Text&quot;, &quot;Segoe UI&quot;, Inter, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif;"><tspan x="357" dy="0">comprehend-render</tspan></text></g><g><rect x="0" y="417" fill="#eaeaea" stroke="#666" width="150" height="73" name="U" rx="6" ry="6" class="actor actor-bottom" data-look="neo" filter="url(#comprehend-d2-light-drop-shadow)"/><text x="75" y="453.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400; font-family: ui-sans-serif, system-ui, -apple-system, &quot;Segoe UI Variable Text&quot;, &quot;Segoe UI&quot;, Inter, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif;"><tspan x="75" dy="0">User</tspan></text></g><g><line id="actor2" x1="619" y1="73" x2="619" y2="417" class="actor-line 200" stroke-width="0.5px" stroke="#999" name="M" data-et="life-line" data-id="M"/><g id="root-2" data-look="neo" data-et="participant" data-type="participant" data-id="M"><rect x="544" y="0" fill="#eaeaea" stroke="#666" width="150" height="73" name="M" rx="6" ry="6" class="actor actor-top" data-look="neo" filter="url(#comprehend-d2-light-drop-shadow)"/><text x="619" y="36.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400; font-family: ui-sans-serif, system-ui, -apple-system, &quot;Segoe UI Variable Text&quot;, &quot;Segoe UI&quot;, Inter, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif;"><tspan x="619" dy="0">mermaid pipeline</tspan></text></g></g><g><line id="actor1" x1="357" y1="73" x2="357" y2="417" class="actor-line 200" stroke-width="0.5px" stroke="#999" name="R" data-et="life-line" data-id="R"/><g id="root-1" data-look="neo" data-et="participant" data-type="participant" data-id="R"><rect x="276.5" y="0" fill="#eaeaea" stroke="#666" width="161" height="73" name="R" rx="6" ry="6" class="actor actor-top" data-look="neo" filter="url(#comprehend-d2-light-drop-shadow)"/><text x="357" y="36.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400; font-family: ui-sans-serif, system-ui, -apple-system, &quot;Segoe UI Variable Text&quot;, &quot;Segoe UI&quot;, Inter, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif;"><tspan x="357" dy="0">comprehend-render</tspan></text></g></g><g><line id="actor0" x1="75" y1="73" x2="75" y2="417" class="actor-line 200" stroke-width="0.5px" stroke="#999" name="U" data-et="life-line" data-id="U"/><g id="root-0" data-look="neo" data-et="participant" data-type="participant" data-id="U"><rect x="0" y="0" fill="#eaeaea" stroke="#666" width="150" height="73" name="U" rx="6" ry="6" class="actor actor-top" data-look="neo" filter="url(#comprehend-d2-light-drop-shadow)"/><text x="75" y="36.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400; font-family: ui-sans-serif, system-ui, -apple-system, &quot;Segoe UI Variable Text&quot;, &quot;Segoe UI&quot;, Inter, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif;"><tspan x="75" dy="0">User</tspan></text></g></g><style>#comprehend-d2-light{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;fill:#171717;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#comprehend-d2-light .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#comprehend-d2-light .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#comprehend-d2-light .error-icon{fill:#ffffff;}#comprehend-d2-light .error-text{fill:#000000;stroke:#000000;}#comprehend-d2-light .edge-thickness-normal{stroke-width:1px;}#comprehend-d2-light .edge-thickness-thick{stroke-width:3.5px;}#comprehend-d2-light .edge-pattern-solid{stroke-dasharray:0;}#comprehend-d2-light .edge-thickness-invisible{stroke-width:0;fill:none;}#comprehend-d2-light .edge-pattern-dashed{stroke-dasharray:3;}#comprehend-d2-light .edge-pattern-dotted{stroke-dasharray:2;}#comprehend-d2-light .marker{fill:#1f7a4d;stroke:#1f7a4d;}#comprehend-d2-light .marker.cross{stroke:#1f7a4d;}#comprehend-d2-light svg{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;}#comprehend-d2-light p{margin:0;}#comprehend-d2-light .actor{stroke:#15603a;fill:#eef6f1;stroke-width:1;}#comprehend-d2-light rect.actor.outer-path[data-look="neo"]{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#comprehend-d2-light rect.note[data-look="neo"]{stroke:hsl(52.6829268293, 60%, 73.9215686275%);fill:#fff5ad;filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#comprehend-d2-light text.actor&gt;tspan{fill:#0d4227;stroke:none;}#comprehend-d2-light .actor-line{stroke:#15603a;}#comprehend-d2-light .innerArc{stroke-width:1.5;stroke-dasharray:none;}#comprehend-d2-light .messageLine0{stroke-width:1.5;stroke-dasharray:none;stroke:#171717;}#comprehend-d2-light .messageLine1{stroke-width:1.5;stroke-dasharray:2,2;stroke:#171717;}#comprehend-d2-light [id$="-arrowhead"] path{fill:#171717;stroke:#171717;}#comprehend-d2-light .sequenceNumber{fill:#e085b2;}#comprehend-d2-light [id$="-sequencenumber"]{fill:#171717;}#comprehend-d2-light [id$="-crosshead"] path{fill:#171717;stroke:#171717;}#comprehend-d2-light .messageText{fill:#171717;stroke:none;}#comprehend-d2-light .labelBox{stroke:#15603a;fill:#eef6f1;filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#comprehend-d2-light .labelText,#comprehend-d2-light .labelText&gt;tspan{fill:#0d4227;stroke:none;}#comprehend-d2-light .loopText,#comprehend-d2-light .loopText&gt;tspan{fill:#0d4227;stroke:none;}#comprehend-d2-light .sectionTitle,#comprehend-d2-light .sectionTitle&gt;tspan{fill:#0d4227;stroke:none;}#comprehend-d2-light .loopLine{stroke-width:2px;stroke-dasharray:2,2;stroke:#15603a;fill:#15603a;}#comprehend-d2-light .note{stroke:hsl(52.6829268293, 60%, 73.9215686275%);fill:#fff5ad;}#comprehend-d2-light .noteText,#comprehend-d2-light .noteText&gt;tspan{fill:#333;stroke:none;}#comprehend-d2-light .activation0{fill:#f7f8f7;stroke:hsl(120, 6.6666666667%, 87.0588235294%);}#comprehend-d2-light .activation1{fill:#f7f8f7;stroke:hsl(120, 6.6666666667%, 87.0588235294%);}#comprehend-d2-light .activation2{fill:#f7f8f7;stroke:hsl(120, 6.6666666667%, 87.0588235294%);}#comprehend-d2-light .actorPopupMenu{position:absolute;}#comprehend-d2-light .actorPopupMenuPanel{position:absolute;fill:#eef6f1;box-shadow:0px 8px 16px 0px rgba(0,0,0,0.2);filter:drop-shadow(3px 5px 2px rgb(0 0 0 / 0.4));}#comprehend-d2-light .actor-man circle,#comprehend-d2-light line{fill:#eef6f1;stroke-width:2px;}#comprehend-d2-light g rect.rect{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));stroke:#15603a;}#comprehend-d2-light .node .neo-node{stroke:#15603a;}#comprehend-d2-light [data-look="neo"].node rect,#comprehend-d2-light [data-look="neo"].cluster rect,#comprehend-d2-light [data-look="neo"].node polygon{stroke:url(#comprehend-d2-light-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#comprehend-d2-light [data-look="neo"].swimlane.cluster rect{filter:none;}#comprehend-d2-light [data-look="neo"].node path{stroke:url(#comprehend-d2-light-gradient);stroke-width:1px;}#comprehend-d2-light [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#comprehend-d2-light [data-look="neo"].node .neo-line path{stroke:#15603a;filter:none;}#comprehend-d2-light [data-look="neo"].node circle{stroke:url(#comprehend-d2-light-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#comprehend-d2-light [data-look="neo"].node circle .state-start{fill:#000000;}#comprehend-d2-light [data-look="neo"].icon-shape .icon{fill:url(#comprehend-d2-light-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#comprehend-d2-light [data-look="neo"].icon-shape .icon-neo path{stroke:url(#comprehend-d2-light-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#comprehend-d2-light .node rect,#comprehend-d2-light .node polygon,#comprehend-d2-light .node circle,#comprehend-d2-light .node path{stroke-width:1.5px;}#comprehend-d2-light .node rect{rx:6px;ry:6px;}#comprehend-d2-light .node .nodeLabel,#comprehend-d2-light .node text{font-weight:500;}#comprehend-d2-light .cluster rect{rx:10px;ry:10px;stroke-width:1.25px;}#comprehend-d2-light .cluster-label .nodeLabel,#comprehend-d2-light .cluster-label text{font-weight:650;}#comprehend-d2-light .flowchart-link,#comprehend-d2-light .edgePath .path,#comprehend-d2-light .messageLine0,#comprehend-d2-light .messageLine1{stroke-width:1.75px;}#comprehend-d2-light .edgeLabel,#comprehend-d2-light .edgeLabel p{font-size:14px;font-weight:500;}#comprehend-d2-light .actor{stroke-width:1.5px;rx:6px;ry:6px;}#comprehend-d2-light :root{--mermaid-font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;}</style><g/><defs><symbol id="comprehend-d2-light-computer" width="24" height="24"><path transform="scale(.5)" d="M2 2v13h20v-13h-20zm18 11h-16v-9h16v9zm-10.228 6l.466-1h3.524l.467 1h-4.457zm14.228 3h-24l2-6h2.104l-1.33 4h18.45l-1.297-4h2.073l2 6zm-5-10h-14v-7h14v7z"/></symbol></defs><defs><symbol id="comprehend-d2-light-database" fill-rule="evenodd" clip-rule="evenodd"><path transform="scale(.5)" d="M12.258.001l.256.004.255.005.253.008.251.01.249.012.247.015.246.016.242.019.241.02.239.023.236.024.233.027.231.028.229.031.225.032.223.034.22.036.217.038.214.04.211.041.208.043.205.045.201.046.198.048.194.05.191.051.187.053.183.054.18.056.175.057.172.059.168.06.163.061.16.063.155.064.15.066.074.033.073.033.071.034.07.034.069.035.068.035.067.035.066.035.064.036.064.036.062.036.06.036.06.037.058.037.058.037.055.038.055.038.053.038.052.038.051.039.05.039.048.039.047.039.045.04.044.04.043.04.041.04.04.041.039.041.037.041.036.041.034.041.033.042.032.042.03.042.029.042.027.042.026.043.024.043.023.043.021.043.02.043.018.044.017.043.015.044.013.044.012.044.011.045.009.044.007.045.006.045.004.045.002.045.001.045v17l-.001.045-.002.045-.004.045-.006.045-.007.045-.009.044-.011.045-.012.044-.013.044-.015.044-.017.043-.018.044-.02.043-.021.043-.023.043-.024.043-.026.043-.027.042-.029.042-.03.042-.032.042-.033.042-.034.041-.036.041-.037.041-.039.041-.04.041-.041.04-.043.04-.044.04-.045.04-.047.039-.048.039-.05.039-.051.039-.052.038-.053.038-.055.038-.055.038-.058.037-.058.037-.06.037-.06.036-.062.036-.064.036-.064.036-.066.035-.067.035-.068.035-.069.035-.07.034-.071.034-.073.033-.074.033-.15.066-.155.064-.16.063-.163.061-.168.06-.172.059-.175.057-.18.056-.183.054-.187.053-.191.051-.194.05-.198.048-.201.046-.205.045-.208.043-.211.041-.214.04-.217.038-.22.036-.223.034-.225.032-.229.031-.231.028-.233.027-.236.024-.239.023-.241.02-.242.019-.246.016-.247.015-.249.012-.251.01-.253.008-.255.005-.256.004-.258.001-.258-.001-.256-.004-.255-.005-.253-.008-.251-.01-.249-.012-.247-.015-.245-.016-.243-.019-.241-.02-.238-.023-.236-.024-.234-.027-.231-.028-.228-.031-.226-.032-.223-.034-.22-.036-.217-.038-.214-.04-.211-.041-.208-.043-.204-.045-.201-.046-.198-.048-.195-.05-.19-.051-.187-.053-.184-.054-.179-.056-.176-.057-.172-.059-.167-.06-.164-.061-.159-.063-.155-.064-.151-.066-.074-.033-.072-.033-.072-.034-.07-.034-.069-.035-.068-.035-.067-.035-.066-.035-.064-.036-.063-.036-.062-.036-.061-.036-.06-.037-.058-.037-.057-.037-.056-.038-.055-.038-.053-.038-.052-.038-.051-.039-.049-.039-.049-.039-.046-.039-.046-.04-.044-.04-.043-.04-.041-.04-.04-.041-.039-.041-.037-.041-.036-.041-.034-.041-.033-.042-.032-.042-.03-.042-.029-.042-.027-.042-.026-.043-.024-.043-.023-.043-.021-.043-.02-.043-.018-.044-.017-.043-.015-.044-.013-.044-.012-.044-.011-.045-.009-.044-.007-.045-.006-.045-.004-.045-.002-.045-.001-.045v-17l.001-.045.002-.045.004-.045.006-.045.007-.045.009-.044.011-.045.012-.044.013-.044.015-.044.017-.043.018-.044.02-.043.021-.043.023-.043.024-.043.026-.043.027-.042.029-.042.03-.042.032-.042.033-.042.034-.041.036-.041.037-.041.039-.041.04-.041.041-.04.043-.04.044-.04.046-.04.046-.039.049-.039.049-.039.051-.039.052-.038.053-.038.055-.038.056-.038.057-.037.058-.037.06-.037.061-.036.062-.036.063-.036.064-.036.066-.035.067-.035.068-.035.069-.035.07-.034.072-.034.072-.033.074-.033.151-.066.155-.064.159-.063.164-.061.167-.06.172-.059.176-.057.179-.056.184-.054.187-.053.19-.051.195-.05.198-.048.201-.046.204-.045.208-.043.211-.041.214-.04.217-.038.22-.036.223-.034.226-.032.228-.031.231-.028.234-.027.236-.024.238-.023.241-.02.243-.019.245-.016.247-.015.249-.012.251-.01.253-.008.255-.005.256-.004.258-.001.258.001zm-9.258 20.499v.01l.001.021.003.021.004.022.005.021.006.022.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.023.018.024.019.024.021.024.022.025.023.024.024.025.052.049.056.05.061.051.066.051.07.051.075.051.079.052.084.052.088.052.092.052.097.052.102.051.105.052.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.048.144.049.147.047.152.047.155.047.16.045.163.045.167.043.171.043.176.041.178.041.183.039.187.039.19.037.194.035.197.035.202.033.204.031.209.03.212.029.216.027.219.025.222.024.226.021.23.02.233.018.236.016.24.015.243.012.246.01.249.008.253.005.256.004.259.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.021.224-.024.22-.026.216-.027.212-.028.21-.031.205-.031.202-.034.198-.034.194-.036.191-.037.187-.039.183-.04.179-.04.175-.042.172-.043.168-.044.163-.045.16-.046.155-.046.152-.047.148-.048.143-.049.139-.049.136-.05.131-.05.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.053.083-.051.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.05.023-.024.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.023.01-.022.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.127l-.077.055-.08.053-.083.054-.085.053-.087.052-.09.052-.093.051-.095.05-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.045-.118.044-.12.043-.122.042-.124.042-.126.041-.128.04-.13.04-.132.038-.134.038-.135.037-.138.037-.139.035-.142.035-.143.034-.144.033-.147.032-.148.031-.15.03-.151.03-.153.029-.154.027-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.01-.179.008-.179.008-.181.006-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.006-.179-.008-.179-.008-.178-.01-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.027-.153-.029-.151-.03-.15-.03-.148-.031-.146-.032-.145-.033-.143-.034-.141-.035-.14-.035-.137-.037-.136-.037-.134-.038-.132-.038-.13-.04-.128-.04-.126-.041-.124-.042-.122-.042-.12-.044-.117-.043-.116-.045-.113-.045-.112-.046-.109-.047-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.05-.093-.052-.09-.051-.087-.052-.085-.053-.083-.054-.08-.054-.077-.054v4.127zm0-5.654v.011l.001.021.003.021.004.021.005.022.006.022.007.022.009.022.01.022.011.023.012.023.013.023.015.024.016.023.017.024.018.024.019.024.021.024.022.024.023.025.024.024.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.052.11.051.114.051.119.052.123.05.127.051.131.05.135.049.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.044.171.042.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.022.23.02.233.018.236.016.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.012.241-.015.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.048.139-.05.136-.049.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.051.051-.049.023-.025.023-.024.021-.025.02-.024.019-.024.018-.024.017-.024.015-.023.014-.023.013-.024.012-.022.01-.023.01-.023.008-.022.006-.022.006-.022.004-.021.004-.022.001-.021.001-.021v-4.139l-.077.054-.08.054-.083.054-.085.052-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.044-.118.044-.12.044-.122.042-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.035-.143.033-.144.033-.147.033-.148.031-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.009-.179.009-.179.007-.181.007-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.007-.179-.007-.179-.009-.178-.009-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.031-.146-.033-.145-.033-.143-.033-.141-.035-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.04-.126-.041-.124-.042-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.051-.093-.051-.09-.051-.087-.053-.085-.052-.083-.054-.08-.054-.077-.054v4.139zm0-5.666v.011l.001.02.003.022.004.021.005.022.006.021.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.024.018.023.019.024.021.025.022.024.023.024.024.025.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.051.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.043.171.043.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.021.23.02.233.018.236.017.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.013.241-.014.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.049.139-.049.136-.049.131-.051.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.049.023-.025.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.022.01-.023.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.153l-.077.054-.08.054-.083.053-.085.053-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.048-.105.048-.106.048-.109.046-.111.046-.114.046-.115.044-.118.044-.12.043-.122.043-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.034-.143.034-.144.033-.147.032-.148.032-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.024-.161.024-.162.023-.163.023-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.01-.178.01-.179.009-.179.007-.181.006-.182.006-.182.004-.184.003-.184.001-.185.001-.185-.001-.184-.001-.184-.003-.182-.004-.182-.006-.181-.006-.179-.007-.179-.009-.178-.01-.176-.01-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.023-.162-.023-.161-.024-.159-.024-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.032-.146-.032-.145-.033-.143-.034-.141-.034-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.041-.126-.041-.124-.041-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.048-.105-.048-.102-.048-.1-.05-.097-.049-.095-.051-.093-.051-.09-.052-.087-.052-.085-.053-.083-.053-.08-.054-.077-.054v4.153zm8.74-8.179l-.257.004-.254.005-.25.008-.247.011-.244.012-.241.014-.237.016-.233.018-.231.021-.226.022-.224.023-.22.026-.216.027-.212.028-.21.031-.205.032-.202.033-.198.034-.194.036-.191.038-.187.038-.183.04-.179.041-.175.042-.172.043-.168.043-.163.045-.16.046-.155.046-.152.048-.148.048-.143.048-.139.049-.136.05-.131.05-.126.051-.123.051-.118.051-.114.052-.11.052-.106.052-.101.052-.096.052-.092.052-.088.052-.083.052-.079.052-.074.051-.07.052-.065.051-.06.05-.056.05-.051.05-.023.025-.023.024-.021.024-.02.025-.019.024-.018.024-.017.023-.015.024-.014.023-.013.023-.012.023-.01.023-.01.022-.008.022-.006.023-.006.021-.004.022-.004.021-.001.021-.001.021.001.021.001.021.004.021.004.022.006.021.006.023.008.022.01.022.01.023.012.023.013.023.014.023.015.024.017.023.018.024.019.024.02.025.021.024.023.024.023.025.051.05.056.05.06.05.065.051.07.052.074.051.079.052.083.052.088.052.092.052.096.052.101.052.106.052.11.052.114.052.118.051.123.051.126.051.131.05.136.05.139.049.143.048.148.048.152.048.155.046.16.046.163.045.168.043.172.043.175.042.179.041.183.04.187.038.191.038.194.036.198.034.202.033.205.032.21.031.212.028.216.027.22.026.224.023.226.022.231.021.233.018.237.016.241.014.244.012.247.011.25.008.254.005.257.004.26.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.022.224-.023.22-.026.216-.027.212-.028.21-.031.205-.032.202-.033.198-.034.194-.036.191-.038.187-.038.183-.04.179-.041.175-.042.172-.043.168-.043.163-.045.16-.046.155-.046.152-.048.148-.048.143-.048.139-.049.136-.05.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.05.051-.05.023-.025.023-.024.021-.024.02-.025.019-.024.018-.024.017-.023.015-.024.014-.023.013-.023.012-.023.01-.023.01-.022.008-.022.006-.023.006-.021.004-.022.004-.021.001-.021.001-.021-.001-.021-.001-.021-.004-.021-.004-.022-.006-.021-.006-.023-.008-.022-.01-.022-.01-.023-.012-.023-.013-.023-.014-.023-.015-.024-.017-.023-.018-.024-.019-.024-.02-.025-.021-.024-.023-.024-.023-.025-.051-.05-.056-.05-.06-.05-.065-.051-.07-.052-.074-.051-.079-.052-.083-.052-.088-.052-.092-.052-.096-.052-.101-.052-.106-.052-.11-.052-.114-.052-.118-.051-.123-.051-.126-.051-.131-.05-.136-.05-.139-.049-.143-.048-.148-.048-.152-.048-.155-.046-.16-.046-.163-.045-.168-.043-.172-.043-.175-.042-.179-.041-.183-.04-.187-.038-.191-.038-.194-.036-.198-.034-.202-.033-.205-.032-.21-.031-.212-.028-.216-.027-.22-.026-.224-.023-.226-.022-.231-.021-.233-.018-.237-.016-.241-.014-.244-.012-.247-.011-.25-.008-.254-.005-.257-.004-.26-.001-.26.001z"/></symbol></defs><defs><symbol id="comprehend-d2-light-clock" width="24" height="24"><path transform="scale(.5)" d="M12 2c5.514 0 10 4.486 10 10s-4.486 10-10 10-10-4.486-10-10 4.486-10 10-10zm0-2c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm5.848 12.459c.202.038.202.333.001.372-1.907.361-6.045 1.111-6.547 1.111-.719 0-1.301-.582-1.301-1.301 0-.512.77-5.447 1.125-7.445.034-.192.312-.181.343.014l.985 6.238 5.394 1.011z"/></symbol></defs><defs><marker id="comprehend-d2-light-arrowhead" refX="7.9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M -1 0 L 10 5 L 0 10 z"/></marker></defs><defs><marker id="comprehend-d2-light-crosshead" markerWidth="15" markerHeight="8" orient="auto" refX="4" refY="4.5"><path fill="none" stroke="#000000" stroke-width="1pt" d="M 1,2 L 6,7 M 6,2 L 1,7" style="stroke-dasharray: 0, 0;"/></marker></defs><defs><marker id="comprehend-d2-light-filled-head" refX="15.5" refY="7" markerWidth="20" markerHeight="28" orient="auto"><path d="M 18,7 L9,13 L14,7 L9,1 Z"/></marker></defs><defs><marker id="comprehend-d2-light-sequencenumber" refX="15" refY="15" markerWidth="60" markerHeight="40" orient="auto"><circle cx="15" cy="15" r="6"/></marker></defs><defs><marker id="comprehend-d2-light-solidTopArrowHead" refX="7.9" refY="7.25" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M 0 0 L 10 8 L 0 8 z"/></marker></defs><defs><marker id="comprehend-d2-light-solidBottomArrowHead" refX="7.9" refY="0.75" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M 0 0 L 10 0 L 0 8 z"/></marker></defs><defs><marker id="comprehend-d2-light-stickTopArrowHead" refX="7.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M 0 0 L 7 7" stroke="black" stroke-width="1.5" fill="none"/></marker></defs><defs><marker id="comprehend-d2-light-stickBottomArrowHead" refX="7.5" refY="0" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M 0 7 L 7 0" stroke="black" stroke-width="1.5" fill="none"/></marker></defs><defs><filter id="comprehend-d2-light-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.06" flood-color="#FFFFFF"/></filter></defs><text x="213" y="88" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: ui-sans-serif, system-ui, -apple-system, &quot;Segoe UI Variable Text&quot;, &quot;Segoe UI&quot;, Inter, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; font-size: 16px; font-weight: 400;">render docs/design</text><line x1="76" y1="117" x2="350" y2="117" class="messageLine0" data-et="message" data-id="i0" data-from="U" data-to="R" stroke-width="2" stroke="none" marker-end="url(#comprehend-d2-light-arrowhead)" style="fill: none;"/><text x="358" y="132" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: ui-sans-serif, system-ui, -apple-system, &quot;Segoe UI Variable Text&quot;, &quot;Segoe UI&quot;, Inter, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; font-size: 16px; font-weight: 400;">parse each document</text><path d="M 358,161 C 418,151 418,191 358,181" class="messageLine0" data-et="message" data-id="i1" data-from="R" data-to="R" stroke-width="2" stroke="none" marker-end="url(#comprehend-d2-light-arrowhead)" style="fill: none;"/><text x="485" y="206" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: ui-sans-serif, system-ui, -apple-system, &quot;Segoe UI Variable Text&quot;, &quot;Segoe UI&quot;, Inter, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; font-size: 16px; font-weight: 400;">collected diagram sources</text><line x1="358" y1="235" x2="612" y2="235" class="messageLine0" data-et="message" data-id="i2" data-from="R" data-to="M" stroke-width="2" stroke="none" marker-end="url(#comprehend-d2-light-arrowhead)" style="fill: none;"/><text x="491" y="250" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: ui-sans-serif, system-ui, -apple-system, &quot;Segoe UI Variable Text&quot;, &quot;Segoe UI&quot;, Inter, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; font-size: 16px; font-weight: 400;">SVG or client-side stubs</text><line x1="618" y1="279" x2="364" y2="279" class="messageLine1" data-et="message" data-id="i3" data-from="M" data-to="R" stroke-width="2" stroke="none" marker-end="url(#comprehend-d2-light-arrowhead)" style="stroke-dasharray: 3, 3; fill: none;"/><text x="358" y="294" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: ui-sans-serif, system-ui, -apple-system, &quot;Segoe UI Variable Text&quot;, &quot;Segoe UI&quot;, Inter, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; font-size: 16px; font-weight: 400;">assemble pages, resolve links</text><path d="M 358,323 C 418,313 418,353 358,343" class="messageLine0" data-et="message" data-id="i4" data-from="R" data-to="R" stroke-width="2" stroke="none" marker-end="url(#comprehend-d2-light-arrowhead)" style="fill: none;"/><text x="219" y="368" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: ui-sans-serif, system-ui, -apple-system, &quot;Segoe UI Variable Text&quot;, &quot;Segoe UI&quot;, Inter, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; font-size: 16px; font-weight: 400;">summary with diagram mode</text><line x1="356" y1="397" x2="82" y2="397" class="messageLine1" data-et="message" data-id="i5" data-from="R" data-to="U" stroke-width="2" stroke="none" marker-end="url(#comprehend-d2-light-arrowhead)" style="stroke-dasharray: 3, 3; fill: none;"/></svg></div><div class="svg-dark"><svg id="comprehend-d2-dark" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-50 -10 794 541" role="graphics-document document" aria-roledescription="sequence" preserveAspectRatio="xMidYMid meet" style="width:100%;min-width:556px;max-width:794px;height:auto"><g><rect x="544" y="417" fill="#eaeaea" stroke="#666" width="150" height="73" name="M" rx="6" ry="6" class="actor actor-bottom" data-look="neo" filter="url(#comprehend-d2-dark-drop-shadow)"/><text x="619" y="453.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400; font-family: ui-sans-serif, system-ui, -apple-system, &quot;Segoe UI Variable Text&quot;, &quot;Segoe UI&quot;, Inter, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif;"><tspan x="619" dy="0">mermaid pipeline</tspan></text></g><g><rect x="276.5" y="417" fill="#eaeaea" stroke="#666" width="161" height="73" name="R" rx="6" ry="6" class="actor actor-bottom" data-look="neo" filter="url(#comprehend-d2-dark-drop-shadow)"/><text x="357" y="453.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400; font-family: ui-sans-serif, system-ui, -apple-system, &quot;Segoe UI Variable Text&quot;, &quot;Segoe UI&quot;, Inter, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif;"><tspan x="357" dy="0">comprehend-render</tspan></text></g><g><rect x="0" y="417" fill="#eaeaea" stroke="#666" width="150" height="73" name="U" rx="6" ry="6" class="actor actor-bottom" data-look="neo" filter="url(#comprehend-d2-dark-drop-shadow)"/><text x="75" y="453.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400; font-family: ui-sans-serif, system-ui, -apple-system, &quot;Segoe UI Variable Text&quot;, &quot;Segoe UI&quot;, Inter, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif;"><tspan x="75" dy="0">User</tspan></text></g><g><line id="actor2" x1="619" y1="73" x2="619" y2="417" class="actor-line 200" stroke-width="0.5px" stroke="#999" name="M" data-et="life-line" data-id="M"/><g id="root-2" data-look="neo" data-et="participant" data-type="participant" data-id="M"><rect x="544" y="0" fill="#eaeaea" stroke="#666" width="150" height="73" name="M" rx="6" ry="6" class="actor actor-top" data-look="neo" filter="url(#comprehend-d2-dark-drop-shadow)"/><text x="619" y="36.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400; font-family: ui-sans-serif, system-ui, -apple-system, &quot;Segoe UI Variable Text&quot;, &quot;Segoe UI&quot;, Inter, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif;"><tspan x="619" dy="0">mermaid pipeline</tspan></text></g></g><g><line id="actor1" x1="357" y1="73" x2="357" y2="417" class="actor-line 200" stroke-width="0.5px" stroke="#999" name="R" data-et="life-line" data-id="R"/><g id="root-1" data-look="neo" data-et="participant" data-type="participant" data-id="R"><rect x="276.5" y="0" fill="#eaeaea" stroke="#666" width="161" height="73" name="R" rx="6" ry="6" class="actor actor-top" data-look="neo" filter="url(#comprehend-d2-dark-drop-shadow)"/><text x="357" y="36.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400; font-family: ui-sans-serif, system-ui, -apple-system, &quot;Segoe UI Variable Text&quot;, &quot;Segoe UI&quot;, Inter, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif;"><tspan x="357" dy="0">comprehend-render</tspan></text></g></g><g><line id="actor0" x1="75" y1="73" x2="75" y2="417" class="actor-line 200" stroke-width="0.5px" stroke="#999" name="U" data-et="life-line" data-id="U"/><g id="root-0" data-look="neo" data-et="participant" data-type="participant" data-id="U"><rect x="0" y="0" fill="#eaeaea" stroke="#666" width="150" height="73" name="U" rx="6" ry="6" class="actor actor-top" data-look="neo" filter="url(#comprehend-d2-dark-drop-shadow)"/><text x="75" y="36.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400; font-family: ui-sans-serif, system-ui, -apple-system, &quot;Segoe UI Variable Text&quot;, &quot;Segoe UI&quot;, Inter, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif;"><tspan x="75" dy="0">User</tspan></text></g></g><style>#comprehend-d2-dark{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;fill:#ecece4;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#comprehend-d2-dark .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#comprehend-d2-dark .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#comprehend-d2-dark .error-icon{fill:#14140f;}#comprehend-d2-dark .error-text{fill:#ebebf0;stroke:#ebebf0;}#comprehend-d2-dark .edge-thickness-normal{stroke-width:1px;}#comprehend-d2-dark .edge-thickness-thick{stroke-width:3.5px;}#comprehend-d2-dark .edge-pattern-solid{stroke-dasharray:0;}#comprehend-d2-dark .edge-thickness-invisible{stroke-width:0;fill:none;}#comprehend-d2-dark .edge-pattern-dashed{stroke-dasharray:3;}#comprehend-d2-dark .edge-pattern-dotted{stroke-dasharray:2;}#comprehend-d2-dark .marker{fill:#6fc79b;stroke:#6fc79b;}#comprehend-d2-dark .marker.cross{stroke:#6fc79b;}#comprehend-d2-dark svg{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;}#comprehend-d2-dark p{margin:0;}#comprehend-d2-dark .actor{stroke:#8fd0aa;fill:#16251d;stroke-width:1;}#comprehend-d2-dark rect.actor.outer-path[data-look="neo"]{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#comprehend-d2-dark rect.note[data-look="neo"]{stroke:hsl(52.6829268293, 60%, 73.9215686275%);fill:#fff5ad;filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#comprehend-d2-dark text.actor&gt;tspan{fill:#a3dcb9;stroke:none;}#comprehend-d2-dark .actor-line{stroke:#8fd0aa;}#comprehend-d2-dark .innerArc{stroke-width:1.5;stroke-dasharray:none;}#comprehend-d2-dark .messageLine0{stroke-width:1.5;stroke-dasharray:none;stroke:#ecece4;}#comprehend-d2-dark .messageLine1{stroke-width:1.5;stroke-dasharray:2,2;stroke:#ecece4;}#comprehend-d2-dark [id$="-arrowhead"] path{fill:#ecece4;stroke:#ecece4;}#comprehend-d2-dark .sequenceNumber{fill:#903864;}#comprehend-d2-dark [id$="-sequencenumber"]{fill:#ecece4;}#comprehend-d2-dark [id$="-crosshead"] path{fill:#ecece4;stroke:#ecece4;}#comprehend-d2-dark .messageText{fill:#ecece4;stroke:none;}#comprehend-d2-dark .labelBox{stroke:#8fd0aa;fill:#16251d;filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#comprehend-d2-dark .labelText,#comprehend-d2-dark .labelText&gt;tspan{fill:#a3dcb9;stroke:none;}#comprehend-d2-dark .loopText,#comprehend-d2-dark .loopText&gt;tspan{fill:#a3dcb9;stroke:none;}#comprehend-d2-dark .sectionTitle,#comprehend-d2-dark .sectionTitle&gt;tspan{fill:#a3dcb9;stroke:none;}#comprehend-d2-dark .loopLine{stroke-width:2px;stroke-dasharray:2,2;stroke:#8fd0aa;fill:#8fd0aa;}#comprehend-d2-dark .note{stroke:hsl(52.6829268293, 60%, 73.9215686275%);fill:#fff5ad;}#comprehend-d2-dark .noteText,#comprehend-d2-dark .noteText&gt;tspan{fill:#333;stroke:none;}#comprehend-d2-dark .activation0{fill:#1c1c17;stroke:hsl(60, 9.8039215686%, 0%);}#comprehend-d2-dark .activation1{fill:#1c1c17;stroke:hsl(60, 9.8039215686%, 0%);}#comprehend-d2-dark .activation2{fill:#1c1c17;stroke:hsl(60, 9.8039215686%, 0%);}#comprehend-d2-dark .actorPopupMenu{position:absolute;}#comprehend-d2-dark .actorPopupMenuPanel{position:absolute;fill:#16251d;box-shadow:0px 8px 16px 0px rgba(0,0,0,0.2);filter:drop-shadow(3px 5px 2px rgb(0 0 0 / 0.4));}#comprehend-d2-dark .actor-man circle,#comprehend-d2-dark line{fill:#16251d;stroke-width:2px;}#comprehend-d2-dark g rect.rect{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));stroke:#8fd0aa;}#comprehend-d2-dark .node .neo-node{stroke:#8fd0aa;}#comprehend-d2-dark [data-look="neo"].node rect,#comprehend-d2-dark [data-look="neo"].cluster rect,#comprehend-d2-dark [data-look="neo"].node polygon{stroke:url(#comprehend-d2-dark-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#comprehend-d2-dark [data-look="neo"].swimlane.cluster rect{filter:none;}#comprehend-d2-dark [data-look="neo"].node path{stroke:url(#comprehend-d2-dark-gradient);stroke-width:1px;}#comprehend-d2-dark [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#comprehend-d2-dark [data-look="neo"].node .neo-line path{stroke:#8fd0aa;filter:none;}#comprehend-d2-dark [data-look="neo"].node circle{stroke:url(#comprehend-d2-dark-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#comprehend-d2-dark [data-look="neo"].node circle .state-start{fill:#000000;}#comprehend-d2-dark [data-look="neo"].icon-shape .icon{fill:url(#comprehend-d2-dark-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#comprehend-d2-dark [data-look="neo"].icon-shape .icon-neo path{stroke:url(#comprehend-d2-dark-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#comprehend-d2-dark .node rect,#comprehend-d2-dark .node polygon,#comprehend-d2-dark .node circle,#comprehend-d2-dark .node path{stroke-width:1.5px;}#comprehend-d2-dark .node rect{rx:6px;ry:6px;}#comprehend-d2-dark .node .nodeLabel,#comprehend-d2-dark .node text{font-weight:500;}#comprehend-d2-dark .cluster rect{rx:10px;ry:10px;stroke-width:1.25px;}#comprehend-d2-dark .cluster-label .nodeLabel,#comprehend-d2-dark .cluster-label text{font-weight:650;}#comprehend-d2-dark .flowchart-link,#comprehend-d2-dark .edgePath .path,#comprehend-d2-dark .messageLine0,#comprehend-d2-dark .messageLine1{stroke-width:1.75px;}#comprehend-d2-dark .edgeLabel,#comprehend-d2-dark .edgeLabel p{font-size:14px;font-weight:500;}#comprehend-d2-dark .actor{stroke-width:1.5px;rx:6px;ry:6px;}#comprehend-d2-dark :root{--mermaid-font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;}</style><g/><defs><symbol id="comprehend-d2-dark-computer" width="24" height="24"><path transform="scale(.5)" d="M2 2v13h20v-13h-20zm18 11h-16v-9h16v9zm-10.228 6l.466-1h3.524l.467 1h-4.457zm14.228 3h-24l2-6h2.104l-1.33 4h18.45l-1.297-4h2.073l2 6zm-5-10h-14v-7h14v7z"/></symbol></defs><defs><symbol id="comprehend-d2-dark-database" fill-rule="evenodd" clip-rule="evenodd"><path transform="scale(.5)" d="M12.258.001l.256.004.255.005.253.008.251.01.249.012.247.015.246.016.242.019.241.02.239.023.236.024.233.027.231.028.229.031.225.032.223.034.22.036.217.038.214.04.211.041.208.043.205.045.201.046.198.048.194.05.191.051.187.053.183.054.18.056.175.057.172.059.168.06.163.061.16.063.155.064.15.066.074.033.073.033.071.034.07.034.069.035.068.035.067.035.066.035.064.036.064.036.062.036.06.036.06.037.058.037.058.037.055.038.055.038.053.038.052.038.051.039.05.039.048.039.047.039.045.04.044.04.043.04.041.04.04.041.039.041.037.041.036.041.034.041.033.042.032.042.03.042.029.042.027.042.026.043.024.043.023.043.021.043.02.043.018.044.017.043.015.044.013.044.012.044.011.045.009.044.007.045.006.045.004.045.002.045.001.045v17l-.001.045-.002.045-.004.045-.006.045-.007.045-.009.044-.011.045-.012.044-.013.044-.015.044-.017.043-.018.044-.02.043-.021.043-.023.043-.024.043-.026.043-.027.042-.029.042-.03.042-.032.042-.033.042-.034.041-.036.041-.037.041-.039.041-.04.041-.041.04-.043.04-.044.04-.045.04-.047.039-.048.039-.05.039-.051.039-.052.038-.053.038-.055.038-.055.038-.058.037-.058.037-.06.037-.06.036-.062.036-.064.036-.064.036-.066.035-.067.035-.068.035-.069.035-.07.034-.071.034-.073.033-.074.033-.15.066-.155.064-.16.063-.163.061-.168.06-.172.059-.175.057-.18.056-.183.054-.187.053-.191.051-.194.05-.198.048-.201.046-.205.045-.208.043-.211.041-.214.04-.217.038-.22.036-.223.034-.225.032-.229.031-.231.028-.233.027-.236.024-.239.023-.241.02-.242.019-.246.016-.247.015-.249.012-.251.01-.253.008-.255.005-.256.004-.258.001-.258-.001-.256-.004-.255-.005-.253-.008-.251-.01-.249-.012-.247-.015-.245-.016-.243-.019-.241-.02-.238-.023-.236-.024-.234-.027-.231-.028-.228-.031-.226-.032-.223-.034-.22-.036-.217-.038-.214-.04-.211-.041-.208-.043-.204-.045-.201-.046-.198-.048-.195-.05-.19-.051-.187-.053-.184-.054-.179-.056-.176-.057-.172-.059-.167-.06-.164-.061-.159-.063-.155-.064-.151-.066-.074-.033-.072-.033-.072-.034-.07-.034-.069-.035-.068-.035-.067-.035-.066-.035-.064-.036-.063-.036-.062-.036-.061-.036-.06-.037-.058-.037-.057-.037-.056-.038-.055-.038-.053-.038-.052-.038-.051-.039-.049-.039-.049-.039-.046-.039-.046-.04-.044-.04-.043-.04-.041-.04-.04-.041-.039-.041-.037-.041-.036-.041-.034-.041-.033-.042-.032-.042-.03-.042-.029-.042-.027-.042-.026-.043-.024-.043-.023-.043-.021-.043-.02-.043-.018-.044-.017-.043-.015-.044-.013-.044-.012-.044-.011-.045-.009-.044-.007-.045-.006-.045-.004-.045-.002-.045-.001-.045v-17l.001-.045.002-.045.004-.045.006-.045.007-.045.009-.044.011-.045.012-.044.013-.044.015-.044.017-.043.018-.044.02-.043.021-.043.023-.043.024-.043.026-.043.027-.042.029-.042.03-.042.032-.042.033-.042.034-.041.036-.041.037-.041.039-.041.04-.041.041-.04.043-.04.044-.04.046-.04.046-.039.049-.039.049-.039.051-.039.052-.038.053-.038.055-.038.056-.038.057-.037.058-.037.06-.037.061-.036.062-.036.063-.036.064-.036.066-.035.067-.035.068-.035.069-.035.07-.034.072-.034.072-.033.074-.033.151-.066.155-.064.159-.063.164-.061.167-.06.172-.059.176-.057.179-.056.184-.054.187-.053.19-.051.195-.05.198-.048.201-.046.204-.045.208-.043.211-.041.214-.04.217-.038.22-.036.223-.034.226-.032.228-.031.231-.028.234-.027.236-.024.238-.023.241-.02.243-.019.245-.016.247-.015.249-.012.251-.01.253-.008.255-.005.256-.004.258-.001.258.001zm-9.258 20.499v.01l.001.021.003.021.004.022.005.021.006.022.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.023.018.024.019.024.021.024.022.025.023.024.024.025.052.049.056.05.061.051.066.051.07.051.075.051.079.052.084.052.088.052.092.052.097.052.102.051.105.052.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.048.144.049.147.047.152.047.155.047.16.045.163.045.167.043.171.043.176.041.178.041.183.039.187.039.19.037.194.035.197.035.202.033.204.031.209.03.212.029.216.027.219.025.222.024.226.021.23.02.233.018.236.016.24.015.243.012.246.01.249.008.253.005.256.004.259.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.021.224-.024.22-.026.216-.027.212-.028.21-.031.205-.031.202-.034.198-.034.194-.036.191-.037.187-.039.183-.04.179-.04.175-.042.172-.043.168-.044.163-.045.16-.046.155-.046.152-.047.148-.048.143-.049.139-.049.136-.05.131-.05.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.053.083-.051.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.05.023-.024.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.023.01-.022.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.127l-.077.055-.08.053-.083.054-.085.053-.087.052-.09.052-.093.051-.095.05-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.045-.118.044-.12.043-.122.042-.124.042-.126.041-.128.04-.13.04-.132.038-.134.038-.135.037-.138.037-.139.035-.142.035-.143.034-.144.033-.147.032-.148.031-.15.03-.151.03-.153.029-.154.027-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.01-.179.008-.179.008-.181.006-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.006-.179-.008-.179-.008-.178-.01-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.027-.153-.029-.151-.03-.15-.03-.148-.031-.146-.032-.145-.033-.143-.034-.141-.035-.14-.035-.137-.037-.136-.037-.134-.038-.132-.038-.13-.04-.128-.04-.126-.041-.124-.042-.122-.042-.12-.044-.117-.043-.116-.045-.113-.045-.112-.046-.109-.047-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.05-.093-.052-.09-.051-.087-.052-.085-.053-.083-.054-.08-.054-.077-.054v4.127zm0-5.654v.011l.001.021.003.021.004.021.005.022.006.022.007.022.009.022.01.022.011.023.012.023.013.023.015.024.016.023.017.024.018.024.019.024.021.024.022.024.023.025.024.024.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.052.11.051.114.051.119.052.123.05.127.051.131.05.135.049.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.044.171.042.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.022.23.02.233.018.236.016.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.012.241-.015.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.048.139-.05.136-.049.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.051.051-.049.023-.025.023-.024.021-.025.02-.024.019-.024.018-.024.017-.024.015-.023.014-.023.013-.024.012-.022.01-.023.01-.023.008-.022.006-.022.006-.022.004-.021.004-.022.001-.021.001-.021v-4.139l-.077.054-.08.054-.083.054-.085.052-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.044-.118.044-.12.044-.122.042-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.035-.143.033-.144.033-.147.033-.148.031-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.009-.179.009-.179.007-.181.007-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.007-.179-.007-.179-.009-.178-.009-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.031-.146-.033-.145-.033-.143-.033-.141-.035-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.04-.126-.041-.124-.042-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.051-.093-.051-.09-.051-.087-.053-.085-.052-.083-.054-.08-.054-.077-.054v4.139zm0-5.666v.011l.001.02.003.022.004.021.005.022.006.021.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.024.018.023.019.024.021.025.022.024.023.024.024.025.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.051.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.043.171.043.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.021.23.02.233.018.236.017.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.013.241-.014.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.049.139-.049.136-.049.131-.051.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.049.023-.025.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.022.01-.023.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.153l-.077.054-.08.054-.083.053-.085.053-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.048-.105.048-.106.048-.109.046-.111.046-.114.046-.115.044-.118.044-.12.043-.122.043-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.034-.143.034-.144.033-.147.032-.148.032-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.024-.161.024-.162.023-.163.023-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.01-.178.01-.179.009-.179.007-.181.006-.182.006-.182.004-.184.003-.184.001-.185.001-.185-.001-.184-.001-.184-.003-.182-.004-.182-.006-.181-.006-.179-.007-.179-.009-.178-.01-.176-.01-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.023-.162-.023-.161-.024-.159-.024-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.032-.146-.032-.145-.033-.143-.034-.141-.034-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.041-.126-.041-.124-.041-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.048-.105-.048-.102-.048-.1-.05-.097-.049-.095-.051-.093-.051-.09-.052-.087-.052-.085-.053-.083-.053-.08-.054-.077-.054v4.153zm8.74-8.179l-.257.004-.254.005-.25.008-.247.011-.244.012-.241.014-.237.016-.233.018-.231.021-.226.022-.224.023-.22.026-.216.027-.212.028-.21.031-.205.032-.202.033-.198.034-.194.036-.191.038-.187.038-.183.04-.179.041-.175.042-.172.043-.168.043-.163.045-.16.046-.155.046-.152.048-.148.048-.143.048-.139.049-.136.05-.131.05-.126.051-.123.051-.118.051-.114.052-.11.052-.106.052-.101.052-.096.052-.092.052-.088.052-.083.052-.079.052-.074.051-.07.052-.065.051-.06.05-.056.05-.051.05-.023.025-.023.024-.021.024-.02.025-.019.024-.018.024-.017.023-.015.024-.014.023-.013.023-.012.023-.01.023-.01.022-.008.022-.006.023-.006.021-.004.022-.004.021-.001.021-.001.021.001.021.001.021.004.021.004.022.006.021.006.023.008.022.01.022.01.023.012.023.013.023.014.023.015.024.017.023.018.024.019.024.02.025.021.024.023.024.023.025.051.05.056.05.06.05.065.051.07.052.074.051.079.052.083.052.088.052.092.052.096.052.101.052.106.052.11.052.114.052.118.051.123.051.126.051.131.05.136.05.139.049.143.048.148.048.152.048.155.046.16.046.163.045.168.043.172.043.175.042.179.041.183.04.187.038.191.038.194.036.198.034.202.033.205.032.21.031.212.028.216.027.22.026.224.023.226.022.231.021.233.018.237.016.241.014.244.012.247.011.25.008.254.005.257.004.26.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.022.224-.023.22-.026.216-.027.212-.028.21-.031.205-.032.202-.033.198-.034.194-.036.191-.038.187-.038.183-.04.179-.041.175-.042.172-.043.168-.043.163-.045.16-.046.155-.046.152-.048.148-.048.143-.048.139-.049.136-.05.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.05.051-.05.023-.025.023-.024.021-.024.02-.025.019-.024.018-.024.017-.023.015-.024.014-.023.013-.023.012-.023.01-.023.01-.022.008-.022.006-.023.006-.021.004-.022.004-.021.001-.021.001-.021-.001-.021-.001-.021-.004-.021-.004-.022-.006-.021-.006-.023-.008-.022-.01-.022-.01-.023-.012-.023-.013-.023-.014-.023-.015-.024-.017-.023-.018-.024-.019-.024-.02-.025-.021-.024-.023-.024-.023-.025-.051-.05-.056-.05-.06-.05-.065-.051-.07-.052-.074-.051-.079-.052-.083-.052-.088-.052-.092-.052-.096-.052-.101-.052-.106-.052-.11-.052-.114-.052-.118-.051-.123-.051-.126-.051-.131-.05-.136-.05-.139-.049-.143-.048-.148-.048-.152-.048-.155-.046-.16-.046-.163-.045-.168-.043-.172-.043-.175-.042-.179-.041-.183-.04-.187-.038-.191-.038-.194-.036-.198-.034-.202-.033-.205-.032-.21-.031-.212-.028-.216-.027-.22-.026-.224-.023-.226-.022-.231-.021-.233-.018-.237-.016-.241-.014-.244-.012-.247-.011-.25-.008-.254-.005-.257-.004-.26-.001-.26.001z"/></symbol></defs><defs><symbol id="comprehend-d2-dark-clock" width="24" height="24"><path transform="scale(.5)" d="M12 2c5.514 0 10 4.486 10 10s-4.486 10-10 10-10-4.486-10-10 4.486-10 10-10zm0-2c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm5.848 12.459c.202.038.202.333.001.372-1.907.361-6.045 1.111-6.547 1.111-.719 0-1.301-.582-1.301-1.301 0-.512.77-5.447 1.125-7.445.034-.192.312-.181.343.014l.985 6.238 5.394 1.011z"/></symbol></defs><defs><marker id="comprehend-d2-dark-arrowhead" refX="7.9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M -1 0 L 10 5 L 0 10 z"/></marker></defs><defs><marker id="comprehend-d2-dark-crosshead" markerWidth="15" markerHeight="8" orient="auto" refX="4" refY="4.5"><path fill="none" stroke="#000000" stroke-width="1pt" d="M 1,2 L 6,7 M 6,2 L 1,7" style="stroke-dasharray: 0, 0;"/></marker></defs><defs><marker id="comprehend-d2-dark-filled-head" refX="15.5" refY="7" markerWidth="20" markerHeight="28" orient="auto"><path d="M 18,7 L9,13 L14,7 L9,1 Z"/></marker></defs><defs><marker id="comprehend-d2-dark-sequencenumber" refX="15" refY="15" markerWidth="60" markerHeight="40" orient="auto"><circle cx="15" cy="15" r="6"/></marker></defs><defs><marker id="comprehend-d2-dark-solidTopArrowHead" refX="7.9" refY="7.25" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M 0 0 L 10 8 L 0 8 z"/></marker></defs><defs><marker id="comprehend-d2-dark-solidBottomArrowHead" refX="7.9" refY="0.75" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M 0 0 L 10 0 L 0 8 z"/></marker></defs><defs><marker id="comprehend-d2-dark-stickTopArrowHead" refX="7.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M 0 0 L 7 7" stroke="black" stroke-width="1.5" fill="none"/></marker></defs><defs><marker id="comprehend-d2-dark-stickBottomArrowHead" refX="7.5" refY="0" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M 0 7 L 7 0" stroke="black" stroke-width="1.5" fill="none"/></marker></defs><defs><filter id="comprehend-d2-dark-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.06" flood-color="#FFFFFF"/></filter></defs><text x="213" y="88" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: ui-sans-serif, system-ui, -apple-system, &quot;Segoe UI Variable Text&quot;, &quot;Segoe UI&quot;, Inter, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; font-size: 16px; font-weight: 400;">render docs/design</text><line x1="76" y1="117" x2="350" y2="117" class="messageLine0" data-et="message" data-id="i0" data-from="U" data-to="R" stroke-width="2" stroke="none" marker-end="url(#comprehend-d2-dark-arrowhead)" style="fill: none;"/><text x="358" y="132" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: ui-sans-serif, system-ui, -apple-system, &quot;Segoe UI Variable Text&quot;, &quot;Segoe UI&quot;, Inter, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; font-size: 16px; font-weight: 400;">parse each document</text><path d="M 358,161 C 418,151 418,191 358,181" class="messageLine0" data-et="message" data-id="i1" data-from="R" data-to="R" stroke-width="2" stroke="none" marker-end="url(#comprehend-d2-dark-arrowhead)" style="fill: none;"/><text x="485" y="206" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: ui-sans-serif, system-ui, -apple-system, &quot;Segoe UI Variable Text&quot;, &quot;Segoe UI&quot;, Inter, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; font-size: 16px; font-weight: 400;">collected diagram sources</text><line x1="358" y1="235" x2="612" y2="235" class="messageLine0" data-et="message" data-id="i2" data-from="R" data-to="M" stroke-width="2" stroke="none" marker-end="url(#comprehend-d2-dark-arrowhead)" style="fill: none;"/><text x="491" y="250" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: ui-sans-serif, system-ui, -apple-system, &quot;Segoe UI Variable Text&quot;, &quot;Segoe UI&quot;, Inter, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; font-size: 16px; font-weight: 400;">SVG or client-side stubs</text><line x1="618" y1="279" x2="364" y2="279" class="messageLine1" data-et="message" data-id="i3" data-from="M" data-to="R" stroke-width="2" stroke="none" marker-end="url(#comprehend-d2-dark-arrowhead)" style="stroke-dasharray: 3, 3; fill: none;"/><text x="358" y="294" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: ui-sans-serif, system-ui, -apple-system, &quot;Segoe UI Variable Text&quot;, &quot;Segoe UI&quot;, Inter, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; font-size: 16px; font-weight: 400;">assemble pages, resolve links</text><path d="M 358,323 C 418,313 418,353 358,343" class="messageLine0" data-et="message" data-id="i4" data-from="R" data-to="R" stroke-width="2" stroke="none" marker-end="url(#comprehend-d2-dark-arrowhead)" style="fill: none;"/><text x="219" y="368" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: ui-sans-serif, system-ui, -apple-system, &quot;Segoe UI Variable Text&quot;, &quot;Segoe UI&quot;, Inter, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; font-size: 16px; font-weight: 400;">summary with diagram mode</text><line x1="356" y1="397" x2="82" y2="397" class="messageLine1" data-et="message" data-id="i5" data-from="R" data-to="U" stroke-width="2" stroke="none" marker-end="url(#comprehend-d2-dark-arrowhead)" style="stroke-dasharray: 3, 3; fill: none;"/></svg></div></div><figcaption>A render run, end to end</figcaption></figure>
+<p>Inline SVG, which renders here but is <strong>stripped by GitHub</strong> — the reason bespoke art belongs in a separate <code>.svg</code> file:</p>
+<svg viewBox="0 0 320 48" role="img" aria-label="A bar using currentColor so it tracks the reader's theme">
+  <rect x="1" y="1" width="318" height="46" rx="10" fill="none" stroke="currentColor" opacity="0.35" />
+  <rect x="13" y="17" width="150" height="14" rx="7" fill="currentColor" opacity="0.75" />
+  <text x="176" y="28" fill="currentColor" font-size="12" font-family="system-ui">inherits currentColor</text>
+</svg>
+<h2 id="containers">Containers<a class="heading-anchor" href="#containers" aria-label="Permalink to this section">#</a></h2>
+<div class="doc-columns"><h3 id="markdown">Markdown<a class="heading-anchor" href="#markdown" aria-label="Permalink to this section">#</a></h3>
+<p>Diffs, survives, renders on any forge. The canonical copy.</p>
+<h3 id="html">HTML<a class="heading-anchor" href="#html" aria-label="Permalink to this section">#</a></h3>
+<p>Navigates, themes, prints. The reading copy, regenerated on demand.</p></div>
+<figure class="doc-figure"><p>Use them where the HTML site is the primary destination.</p><figcaption>Containers are HTML-only, and show their delimiters in a forge view</figcaption></figure>
+<h2 id="actions">Actions<a class="heading-anchor" href="#actions" aria-label="Permalink to this section">#</a></h2>
+<p><strong>Action:</strong> ( ) Read this page in both light and dark themes after any renderer change (before merging)</p>
+<p><strong>Action:</strong> ( ) Install <code>mmdc</code> if diagrams will be printed or shared offline (before the first external circulation)</p>
+<p>collected under a <em>Notes</em> heading at the end of the document.</p><section class="footnotes" role="doc-endnotes"><h2 id="footnotes-label">Notes</h2><ol>
+<li id="fn-showcase">Footnotes render with a back-link to their reference, and are <a class="footnote-back" href="#fnref-showcase" aria-label="Back to reference">↩</a></li>
+</ol></section>
+<nav class="page-nav" aria-label="Adjacent documents">
+  <a href="authoring-contract.html" rel="prev"><span class="label">Previous</span>The authoring contract</a>
+  <a href="comprehension/index.html" rel="next" style="text-align:right"><span class="label">Next</span>comprehend, explained by itself</a>
+</nav>
+<footer class="doc-footer">comprehend is open source under the MIT licence. Source: github.com/Lisrona/comprehend</footer>
+</div>
+<div class="book-bar" data-book-bar>
+  <span class="book-location" data-book-location aria-live="polite"></span>
+  <span class="book-nav"><button class="icon-btn" type="button" data-book-prev>Previous</button><button class="icon-btn" type="button" data-book-next>Next</button></span>
+</div>
+</main>
+
+</div>
+</div>
+<dialog class="lightbox" aria-label="Expanded diagram">
+  <button class="icon-btn lightbox-close" type="button">Close</button>
+  <div data-lightbox-stage></div>
+</dialog>
+<script>
+(() => {
+  const root = document.documentElement;
+
+  // --- theme -------------------------------------------------------------
+  const STORE = 'comprehend-theme';
+  const apply = (mode) => {
+    // 'auto' resolves to light; it never defers to the operating system.
+    // Removing the attribute hands the choice to prefers-color-scheme, which
+    // renders a page intended as a light document dark on a dark machine.
+    root.setAttribute('data-theme', mode === 'dark' ? 'dark' : 'light');
+    for (const btn of document.querySelectorAll('[data-theme-toggle]')) {
+      const label = mode === 'dark' ? 'Dark' : mode === 'light' ? 'Light' : 'Auto';
+      btn.setAttribute('aria-label', 'Colour theme: ' + label);
+      const text = btn.querySelector('[data-theme-label]');
+      if (text) text.textContent = label;
+    }
+    if (window.comprehend && typeof window.comprehend.onThemeChange === 'function') window.comprehend.onThemeChange(mode);
+  };
+  let stored = null;
+  try { stored = localStorage.getItem(STORE); } catch {}
+  if (stored) apply(stored);
+  else apply('auto');
+
+  for (const btn of document.querySelectorAll('[data-theme-toggle]')) {
+    btn.addEventListener('click', () => {
+      const order = ['auto', 'light', 'dark'];
+      const current = root.getAttribute('data-theme') ?? 'auto';
+      const next = order[(order.indexOf(current) + 1) % order.length];
+      apply(next);
+      try { next === 'auto' ? localStorage.removeItem(STORE) : localStorage.setItem(STORE, next); } catch {}
+    });
+  }
+
+  // --- body font ---------------------------------------------------------
+  const FONT_STORE = 'comprehend-font';
+  const applyFont = (font) => {
+    document.body.setAttribute('data-font', font);
+    for (const btn of document.querySelectorAll('[data-font-toggle]')) {
+      const text = btn.querySelector('[data-font-label]');
+      if (text) text.textContent = font === 'serif' ? 'Serif' : 'Sans';
+    }
+  };
+  let storedFont = null;
+  try { storedFont = localStorage.getItem(FONT_STORE); } catch {}
+  applyFont(storedFont === 'serif' ? 'serif' : 'sans');
+  for (const btn of document.querySelectorAll('[data-font-toggle]')) {
+    btn.addEventListener('click', () => {
+      const next = document.body.getAttribute('data-font') === 'serif' ? 'sans' : 'serif';
+      applyFont(next);
+      try { localStorage.setItem(FONT_STORE, next); } catch {}
+    });
+  }
+
+  // --- copy buttons ------------------------------------------------------
+  for (const btn of document.querySelectorAll('[data-copy]')) {
+    btn.addEventListener('click', async () => {
+      const code = btn.parentElement.querySelector('pre');
+      if (!code) return;
+      try {
+        await navigator.clipboard.writeText(code.innerText);
+        const previous = btn.textContent;
+        btn.textContent = 'Copied';
+        setTimeout(() => { btn.textContent = previous; }, 1400);
+      } catch {
+        btn.textContent = 'Press Ctrl+C';
+      }
+    });
+  }
+
+  // --- flow ----------------------------------------------------------------
+  // Each flow figure is written as named, numbered lists. Here it becomes a
+  // compact figure on the page and, blown up, lanes the reader can walk.
+  // (Built before the book measures its pages: the compact figure is a
+  // different height from the lists it replaces.)
+  const plain = (html) => { const d = document.createElement('div'); d.innerHTML = html; return d.textContent.trim(); };
+  const soften = (text) => text.replace(/([a-z])([A-Z])/g, '$1\u200b$2');
+  for (const figure of document.querySelectorAll('[data-flow]')) {
+    const cases = [...figure.querySelectorAll('[data-flow-case]')].map((el) => ({
+      name: el.querySelector('[data-flow-name]')?.textContent.trim() ?? '',
+      steps: [...el.querySelectorAll('[data-flow-step]')].map((li) => ({
+        label: li.querySelector('[data-flow-label]')?.textContent.trim() ?? '',
+        html: li.querySelector('[data-flow-text]')?.innerHTML ?? '',
+      })),
+    }));
+    if (!cases.length || typeof HTMLDialogElement === 'undefined') continue;
+    const title = figure.querySelector('[data-flow-title]')?.textContent.trim() ?? '';
+    const span = Math.max(...cases.map((k) => k.steps.length));
+    // A label used by more than one use case is a shared step.
+    const uses = new Map();
+    for (const k of cases) for (const label of new Set(k.steps.map((x) => x.label))) uses.set(label, (uses.get(label) ?? 0) + 1);
+    const shared = (label) => Boolean(label) && (uses.get(label) ?? 0) > 1;
+    // Drawn once across every lane only when it sits at the same step in all.
+    const merged = (i) => cases.length > 1 && cases.every((k) => k.steps[i] && k.steps[i].label === cases[0].steps[i]?.label && k.steps[i].label);
+
+    // The compact figure on the page.
+    const preview = figure.querySelector('[data-flow-preview]');
+    for (const k of cases) {
+      const wrap = document.createElement('div');
+      if (k.name) { const name = document.createElement('span'); name.className = 'flow-row-name'; name.textContent = k.name; wrap.append(name); }
+      const row = document.createElement('div'); row.className = 'flow-row';
+      k.steps.forEach((x, i) => {
+        const pill = document.createElement('span'); pill.className = 'flow-pill' + (shared(x.label) ? ' is-shared' : '');
+        const n = document.createElement('span'); n.className = 'n'; n.textContent = i + 1;
+        pill.append(n, document.createTextNode(x.label)); row.append(pill);
+      });
+      wrap.append(row); preview.append(wrap);
+    }
+    const open = document.createElement('button'); open.type = 'button'; open.className = 'flow-open'; open.textContent = 'Step through';
+    figure.prepend(open);
+    preview.hidden = false;
+    figure.classList.add('is-live');
+
+    // The blow-up, built on first use.
+    let box = null;
+    const build = () => {
+      box = document.createElement('dialog'); box.className = 'flowbox'; box.setAttribute('aria-label', title || 'Flow');
+      const head = document.createElement('div'); head.className = 'flowbox-head';
+      const heading = document.createElement('p'); heading.className = 'flowbox-title'; heading.textContent = title;
+      const close = document.createElement('button'); close.type = 'button'; close.className = 'icon-btn'; close.textContent = 'Close';
+      head.append(heading, close);
+      const lanes = document.createElement('div'); lanes.className = 'flow-lanes'; lanes.setAttribute('role', 'tablist');
+      lanes.style.gridTemplateColumns = 'auto repeat(' + span + ', minmax(0, 1fr))';
+      const detail = document.createElement('div'); detail.className = 'flow-detail';
+      const body = document.createElement('div');
+      const count = document.createElement('p'); count.className = 'flow-count';
+      const stepTitle = document.createElement('p'); stepTitle.className = 'flow-step-title';
+      const stepText = document.createElement('p'); stepText.className = 'flow-step-text';
+      body.append(count, stepTitle, stepText);
+      const nav = document.createElement('div'); nav.className = 'flow-nav';
+      const prev = document.createElement('button'); prev.type = 'button'; prev.className = 'icon-btn'; prev.textContent = 'Previous';
+      const next = document.createElement('button'); next.type = 'button'; next.className = 'icon-btn'; next.textContent = 'Next';
+      nav.append(prev, next); detail.append(body, nav);
+      box.append(head, lanes, detail); document.body.append(box);
+
+      let c = 0, s = 0; const cells = [], labels = [];
+      cases.forEach((k, ci) => {
+        const label = document.createElement('button'); label.type = 'button'; label.className = 'flow-lane-label'; label.setAttribute('role', 'tab');
+        label.textContent = k.name || 'Flow ' + (ci + 1); label.style.gridRow = ci + 1;
+        label.addEventListener('click', () => { c = ci; s = 0; paint(); });
+        lanes.append(label); labels.push(label);
+        k.steps.forEach((x, i) => {
+          const isMerged = merged(i);
+          if (isMerged && ci > 0) return;
+          const cell = document.createElement('div');
+          cell.className = 'flow-cell' + (isMerged ? ' is-merged' : '') + (i === 0 ? ' is-first' : '') + (i === k.steps.length - 1 ? ' is-last' : '');
+          cell.style.gridColumn = i + 2;
+          cell.style.gridRow = isMerged ? '1 / span ' + cases.length : ci + 1;
+          const chip = document.createElement('button'); chip.type = 'button'; chip.className = 'flow-chip';
+          const n = document.createElement('span'); n.className = 'n'; n.textContent = i + 1;
+          const t = document.createElement('span'); t.textContent = soften(x.label);
+          chip.append(n, t);
+          if (shared(x.label)) { const sm = document.createElement('small'); sm.textContent = isMerged ? 'shared by all' : 'shared'; chip.append(sm); }
+          chip.addEventListener('click', () => { if (!isMerged) c = ci; s = i; paint(); });
+          cell.append(chip); lanes.append(cell); cells.push({ cell, ci: isMerged ? -1 : ci, i });
+        });
+      });
+      const paint = () => {
+        const k = cases[c]; s = Math.min(s, k.steps.length - 1); const step = k.steps[s];
+        labels.forEach((l, i) => l.setAttribute('aria-selected', String(i === c)));
+        for (const x of cells) {
+          const mine = x.ci === c || x.ci === -1;
+          x.cell.classList.toggle('is-off', !mine);
+          x.cell.classList.toggle('is-on', mine && x.i === s);
+          x.cell.classList.toggle('is-passed', mine && x.i < s);
+        }
+        count.textContent = (k.name ? k.name + ' \u00b7 ' : '') + 'step ' + (s + 1) + ' of ' + k.steps.length + (shared(step.label) ? ' \u00b7 shared' : '');
+        stepTitle.textContent = step.label; stepText.innerHTML = step.html;
+        prev.disabled = s === 0; next.disabled = s === k.steps.length - 1;
+      };
+      prev.addEventListener('click', () => { if (s > 0) { s -= 1; paint(); } });
+      next.addEventListener('click', () => { if (s < cases[c].steps.length - 1) { s += 1; paint(); } });
+      close.addEventListener('click', () => box.close());
+      box.addEventListener('click', (event) => { if (event.target === box) box.close(); });
+      box.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowRight') { event.preventDefault(); next.click(); }
+        else if (event.key === 'ArrowLeft') { event.preventDefault(); prev.click(); }
+        else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); c = (c + (event.key === 'ArrowDown' ? 1 : cases.length - 1)) % cases.length; paint(); }
+      });
+      paint();
+    };
+    figure.addEventListener('click', (event) => {
+      if (event.target.closest('a')) return;
+      if (!box) build();
+      box.showModal();
+    });
+  }
+
+  // --- book ----------------------------------------------------------------
+  // On a wide screen the document is two columns that fill the window and
+  // continue to the right. This turns that strip into pages: one screen per
+  // step, by button, key, wheel or an outline link.
+  const book = document.querySelector('[data-book]');
+  const wide = window.matchMedia('(min-width: 60.01rem)');
+  // A reader who asked for less motion gets page turns that cut, not slide.
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const VIEW_STORE = 'comprehend-view';
+  let storedView = null;
+  try { storedView = localStorage.getItem(VIEW_STORE); } catch {}
+  const applyView = (view) => {
+    document.body.setAttribute('data-view', view === 'scroll' ? 'scroll' : 'pages');
+    for (const btn of document.querySelectorAll('[data-view-toggle]')) {
+      const text = btn.querySelector('[data-view-label]');
+      if (text) text.textContent = view === 'scroll' ? 'Scroll' : 'Pages';
+    }
+  };
+  applyView(storedView === 'scroll' ? 'scroll' : 'pages');
+  const bookActive = () => Boolean(book) && wide.matches && document.body.getAttribute('data-view') !== 'scroll';
+
+  if (book) {
+    const location = document.querySelector('[data-book-location]');
+    const prevBtn = document.querySelector('[data-book-prev]');
+    const nextBtn = document.querySelector('[data-book-next]');
+    const outline = [...document.querySelectorAll('.nav-outline a[href^="#"]')];
+    const outlineTargets = outline.map((a) => document.getElementById(a.getAttribute('href').slice(1)));
+    let page = 0;
+    let held = null;
+
+    const step = () => book.clientWidth + (parseFloat(getComputedStyle(book).columnGap) || 0);
+    // The strip is a row of columns, two to a page. An odd number of columns
+    // would leave the last page half a screen wide, and the browser cannot
+    // scroll that far, so the final column could never sit on the left. A
+    // blank column evens it out.
+    const gap = () => parseFloat(getComputedStyle(book).columnGap) || 0;
+    const columns = () => Math.max(1, Math.round((book.scrollWidth + gap()) / (step() / 2)));
+    const spacer = document.createElement('div');
+    spacer.className = 'book-spacer';
+    spacer.setAttribute('aria-hidden', 'true');
+    const balance = () => {
+      spacer.remove();
+      if (bookActive() && columns() % 2 === 1) book.append(spacer);
+    };
+    const pageCount = () => Math.max(1, Math.ceil(columns() / 2));
+    const pageOf = (el) => {
+      const left = el.getBoundingClientRect().left - book.getBoundingClientRect().left + book.scrollLeft;
+      return Math.max(0, Math.floor((left + 2) / step()));
+    };
+    const refresh = () => {
+      const total = pageCount();
+      if (location) location.textContent = 'Page ' + (page + 1) + ' of ' + total;
+      if (prevBtn) prevBtn.disabled = page <= 0;
+      if (nextBtn) nextBtn.disabled = page >= total - 1;
+      // The outline marks the first section that starts on this page, or, on
+      // a page where none starts, the section still being read.
+      const starts = outlineTargets.map((target) => (target ? pageOf(target) : -1));
+      let current = starts.indexOf(page);
+      if (current < 0) starts.forEach((at, i) => { if (at >= 0 && at < page) current = i; });
+      outline.forEach((a, i) => a.classList.toggle('active', i === current));
+    };
+    const go = (to, instant) => {
+      page = Math.min(Math.max(0, to), pageCount() - 1);
+      // Following a link can nudge the strip downwards as well as sideways; a
+      // page is always read from its top.
+      book.scrollTop = 0;
+      book.scrollTo({ left: page * step(), top: 0, behavior: instant || calm.matches ? 'auto' : 'smooth' });
+      // Remember what the reader is looking at, not the page number: when the
+      // window changes size the same words land on a different page.
+      held = [...book.children].find((el) => el !== spacer && pageOf(el) >= page) ?? null;
+      refresh();
+    };
+    const goToHash = (instant) => {
+      const id = decodeURIComponent(window.location.hash.slice(1));
+      const target = id && document.getElementById(id);
+      if (target && book.contains(target)) go(pageOf(target), instant);
+    };
+    const enter = () => {
+      book.classList.toggle('is-paged', bookActive());
+      balance();
+      if (!bookActive()) return;
+      go(held ? pageOf(held) : page, true);
+    };
+
+    if (prevBtn) prevBtn.addEventListener('click', () => go(page - 1));
+    if (nextBtn) nextBtn.addEventListener('click', () => go(page + 1));
+    window.addEventListener('hashchange', () => { if (bookActive()) goToHash(false); });
+    // An in-page link scrolls the strip to wherever the target sits; put it
+    // back on a page boundary.
+    for (const a of document.querySelectorAll('a[href^="#"]')) {
+      a.addEventListener('click', () => { if (bookActive()) setTimeout(() => goToHash(false), 0); });
+    }
+    document.addEventListener('keydown', (event) => {
+      if (!bookActive() || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (/^(input|textarea|select)$/i.test(event.target.tagName) || document.querySelector('dialog[open]')) return;
+      const forward = event.key === 'ArrowRight' || event.key === 'PageDown' || (event.key === ' ' && !event.shiftKey);
+      const back = event.key === 'ArrowLeft' || event.key === 'PageUp' || (event.key === ' ' && event.shiftKey);
+      if (forward || back) { event.preventDefault(); go(page + (forward ? 1 : -1)); }
+      else if (event.key === 'Home') { event.preventDefault(); go(0); }
+      else if (event.key === 'End') { event.preventDefault(); go(pageCount() - 1); }
+    });
+    // A reader's hand still scrolls down. Turn that into page turns, one per
+    // gesture, rather than leaving the wheel dead.
+    let wheelSum = 0;
+    let wheelLock = 0;
+    book.addEventListener('wheel', (event) => {
+      if (!bookActive()) return;
+      let node = event.target;
+      for (; node && node !== book; node = node.parentElement) {
+        if (node.scrollHeight > node.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(node).overflowY)) return;
+      }
+      event.preventDefault();
+      const now = Date.now();
+      if (now < wheelLock) return;
+      wheelSum += Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+      if (Math.abs(wheelSum) > 50) { go(page + (wheelSum > 0 ? 1 : -1)); wheelSum = 0; wheelLock = now + 420; }
+    }, { passive: false });
+
+    for (const btn of document.querySelectorAll('[data-view-toggle]')) {
+      btn.addEventListener('click', () => {
+        const next = document.body.getAttribute('data-view') === 'scroll' ? 'pages' : 'scroll';
+        applyView(next);
+        try { localStorage.setItem(VIEW_STORE, next); } catch {}
+        if (next === 'scroll') book.scrollLeft = 0;
+        enter();
+      });
+    }
+    // Re-seat the page the moment the strip changes size, before it is painted
+    // at the old offset. The timer is the fallback where that is unavailable.
+    let resizeTimer = 0;
+    const onResize = () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(enter, 80); };
+    if (typeof ResizeObserver === 'function') {
+      let seen = '';
+      new ResizeObserver(() => {
+        const size = book.clientWidth + 'x' + book.clientHeight;
+        if (size !== seen) { seen = size; enter(); }
+      }).observe(book);
+    } else {
+      window.addEventListener('resize', onResize);
+    }
+    if (typeof wide.addEventListener === 'function') wide.addEventListener('change', enter);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(enter);
+    for (const btn of document.querySelectorAll('[data-font-toggle]')) btn.addEventListener('click', onResize);
+    enter();
+    if (bookActive() && window.location.hash) goToHash(true);
+  }
+
+  // --- table of contents highlighting -----------------------------------
+  // The outline in the sidebar is the usual target; '.toc' is the fallback
+  // list on a page rendered without a sidebar.
+  const tocLinks = [...document.querySelectorAll('.nav-outline a[href^="#"], .toc a[href^="#"]')];
+  if (tocLinks.length && 'IntersectionObserver' in window) {
+    const byId = new Map(tocLinks.map((a) => [a.getAttribute('href').slice(1), a]));
+    const targets = [...byId.keys()].map((id) => document.getElementById(id)).filter(Boolean);
+    let activeId = null;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        // In the book layout the pager marks the outline; see "book" above.
+        if (bookActive()) return;
+        for (const entry of entries) {
+          if (entry.isIntersecting) activeId = entry.target.id;
+        }
+        for (const [id, link] of byId) link.classList.toggle('active', id === activeId);
+      },
+      { rootMargin: '-10% 0px -70% 0px', threshold: [0, 1] },
+    );
+    for (const target of targets) observer.observe(target);
+  }
+
+  // --- nav filter --------------------------------------------------------
+  const filter = document.querySelector('.nav-filter');
+  if (filter) {
+    const entries = [...document.querySelectorAll('.nav-list li')];
+    filter.addEventListener('input', () => {
+      const q = filter.value.trim().toLowerCase();
+      for (const li of entries) {
+        const text = li.textContent.toLowerCase();
+        li.style.display = !q || text.includes(q) ? '' : 'none';
+      }
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === '/' && !/^(input|textarea|select)$/i.test(event.target.tagName)) {
+        event.preventDefault();
+        filter.focus();
+        filter.select();
+      }
+    });
+  }
+
+  // --- mobile nav --------------------------------------------------------
+  const sidebar = document.querySelector('.sidebar');
+  const navToggle = document.querySelector('.nav-toggle');
+  if (sidebar && navToggle) {
+    const setCollapsed = (collapsed) => {
+      sidebar.setAttribute('data-collapsed', String(collapsed));
+      navToggle.setAttribute('aria-expanded', String(!collapsed));
+    };
+    setCollapsed(window.matchMedia('(max-width: 60rem)').matches);
+    navToggle.addEventListener('click', () => setCollapsed(sidebar.getAttribute('data-collapsed') !== 'true'));
+  }
+
+  // --- diagram lightbox --------------------------------------------------
+  const dialog = document.querySelector('dialog.lightbox');
+  if (dialog && typeof dialog.showModal === 'function') {
+    const stage = dialog.querySelector('[data-lightbox-stage]');
+    for (const btn of document.querySelectorAll('[data-expand]')) {
+      btn.addEventListener('click', () => {
+        const figure = btn.closest('.diagram');
+        if (!figure) return;
+        const visible = [...figure.querySelectorAll('svg, img')].find((el) => el.offsetParent !== null) ?? figure.querySelector('svg, img');
+        stage.innerHTML = visible ? visible.outerHTML : figure.innerHTML;
+        dialog.showModal();
+      });
+    }
+    // The picture itself is a way in, not only the small button beside it.
+    for (const area of document.querySelectorAll('.diagram[data-variant] .diagram-scroll')) {
+      area.addEventListener('click', () => { const btn = area.closest('.diagram').querySelector('[data-expand]'); if (btn) btn.click(); });
+    }
+    dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+    const close = dialog.querySelector('.lightbox-close');
+    if (close) close.addEventListener('click', () => dialog.close());
+  }
+})();
+</script>
+
+</body>
+</html>
